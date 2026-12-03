@@ -20,13 +20,46 @@ Note : le temps de calcul « avant » compte aussi les 300 appels (instantanés)
 
 ## 2. Sur le code du musée
 
-À faire vers 2h, avec l'accord des auteurs. Mesure de départ (branche `main`, commit `9b555db`) :
+Analyse de `app/`, `components/`, `lib/` avec `/greenskill-analyser` (point de départ : commit `9b555db`).
+Le code est déjà soigné : images en WebP, `three` chargé seulement sur la visite, écouteurs et boucle 3D bien nettoyés.
 
-| Mesure | Valeur |
-|---|---|
-| `npm run build` | réussi |
-| Taille de `.next/static/chunks` | 1 208 Ko |
+### Gaspillages trouvés
 
-| Problème | Fichier:ligne | Correction | Avant | Après | Gain |
-|---|---|---|---|---|---|
-| | | | | | |
+| # | Fichier:ligne | Règle | Cause | Gravité |
+|---|---|---|---|---|
+| 1 | `components/Tableau.tsx:1` | 5 et 6 | Tout `Tableau` est client pour un seul attribut `data-sauve`. L'œuvre entière (description, mots-clés…) est recopiée dans le HTML pour chaque tableau, et `lib/salles` → `data/oeuvres.json` part dans le JavaScript du navigateur | moyenne |
+| 2 | `components/Compteur.tsx:2` | 5 | Importe toutes les œuvres côté navigateur pour compter des id | moyenne |
+| 3 | `lib/couloir3d.ts:249-255, 366-368` | 7 | 6 vecteurs neufs à chaque image de l'animation (360 par seconde), même au repos | faible |
+
+Pas retenu : `.find` sur 5 salles ou 15 œuvres (calculé une fois au build, gain nul) ; images (déjà en WebP, 6 à 160 Ko, servies à la bonne taille par `next/image`).
+
+### Corrections
+
+Elles sont dans [`greenskill-mesures/corrections-musee.patch`](greenskill-mesures/corrections-musee.patch), **pas encore appliquées** : il faut l'accord de l'équipe Musée.
+Pour les appliquer : `git apply docs/greenskill-mesures/corrections-musee.patch`.
+
+1. `Tableau` devient un composant serveur ; seul un petit `MarqueSauve` (nouveau, client) lit les souvenirs et pose `data-sauve`.
+2. `Compteur` reçoit la liste des id (`app/page.tsx`) au lieu d'importer les œuvres ; recherche dans un `Set`.
+3. `couloir3d.ts` : deux poses et deux vecteurs créés une fois puis réutilisés.
+
+### Mesures
+
+Conditions : MacBook Apple Silicon, Node 24.23.0, `npm run build` puis `next start`.
+Poids : [`outils/poids-pages.mjs`](../.claude/skills/greenskill-analyser/outils/poids-pages.mjs) (HTML + `<script>` de la page, gzip niveau par défaut).
+Fichiers bruts : [`avant-poids.txt`](greenskill-mesures/avant-poids.txt), [`tableau-seul.txt`](greenskill-mesures/tableau-seul.txt), [`apres-poids.txt`](greenskill-mesures/apres-poids.txt).
+Vecteurs : [`couloir-vecteurs.mjs`](greenskill-mesures/couloir-vecteurs.mjs) (600 000 images, médiane de 3 lancements).
+
+| Problème | Correction | Avant | Après | Gain |
+|---|---|---|---|---|
+| 1. Œuvres entières dans le HTML | `Tableau` serveur | `/salles` : 9,9 Ko gzip (47,9 brut) | 5,2 Ko gzip (37,6 brut) | −4,7 Ko, **−47 %** |
+| 1. Données dans le JS (salles, fiches) | `Tableau` serveur | 186,5 Ko gzip (595,6 brut) | 181,0 Ko gzip (581,5 brut) | −5,5 Ko, −2,9 % |
+| 2. Données dans le JS (accueil) | `Compteur` par id | 186,2 Ko gzip (595,0 brut) | 181,1 Ko gzip (581,8 brut) | −5,1 Ko, −2,7 % (le HTML prend +0,3 Ko brut) |
+| 3. Vecteurs neufs à chaque image | Vecteurs réutilisés | 6 par image (360/s) ; 34 ms | 0 ; 27 ms | −100 % de vecteurs, −21 % de temps (très petit en valeur absolue) |
+
+Résultat vérifié identique :
+- HTML visible (sans les scripts) identique sur `/`, `/salles`, `/salles/sante`, `/oeuvres/vaccin-arn`.
+- Dans le navigateur : « Sauver ce souvenir » passe `data-sauve` à `true`, l'accueil affiche « 1 sur 15 souvenirs sauvés ».
+- Couloir 3D : s'affiche, avance au défilement, aucune erreur dans la console. Somme de contrôle des positions de caméra identique.
+- `npm run lint` et `npm run build` réussis avec les corrections.
+
+`/frise` et `/couloir` ne changent pas (ils n'utilisent ni `Tableau` ni `Compteur`).

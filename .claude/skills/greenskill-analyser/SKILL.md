@@ -43,7 +43,7 @@ Choisir la mesure qui va avec la règle (détails dans `regles.md`) :
 |---|---|
 | Temps de calcul | Petit script Node avec `performance.now()`, au moins 100 tours, garder la médiane |
 | Nombre d'appels réseau | Compter les appels à `fetch` (compteur autour de `fetch`, ou l'onglet Réseau) |
-| Poids de la page | Navigateur, dans la console : `performance.getEntriesByType("resource").reduce((t, r) => t + r.transferSize, 0)` |
+| Poids de la page | `npm run build`, `npx next start -p 3100`, puis `node .claude/skills/greenskill-analyser/outils/poids-pages.mjs http://localhost:3100 / /autre-page` (HTML et JS, brut et gzip). Sinon dans la console du navigateur : `performance.getEntriesByType("resource").reduce((t, r) => t + r.transferSize, 0)` |
 | Poids du JavaScript | Après `npm run build`, taille de `.next/static/chunks` : `du -sk .next/static/chunks` |
 | Minuteries / animations | Compter les appels sur 5 secondes, avant et après avoir quitté la page |
 
@@ -59,6 +59,8 @@ Noter le chiffre, l'outil et les conditions (machine, nombre de tours). Sans chi
 ## 5. Mesurer après
 
 - Refaire exactement la même mesure qu'à l'étape 3.
+- Mesure de page : arrêter l'ancien serveur et refaire `npm run build` avant de mesurer, sinon on mesure l'ancienne version.
+- Si plusieurs corrections touchent la même mesure, mesurer aussi chacune seule pour savoir laquelle apporte le gain (une correction peut ne rien gagner seule).
 - Vérifier que le résultat est le même (comparer les sorties, ou regarder la page).
 - Lancer `npm run lint` puis `npm run build`. S'ils échouent, corriger ou annuler.
 
