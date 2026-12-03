@@ -3,7 +3,7 @@ import Couloir from "@/components/Couloir";
 
 export const metadata: Metadata = {
   title: "La visite",
-  description: "Un couloir plongé dans le noir, où chaque œuvre s'éclaire au passage.",
+  description: "Un musée en 3D : un hall et cinq salles, une par thème, qui s'éclairent au passage.",
 };
 
 export default function PageCouloir() {
