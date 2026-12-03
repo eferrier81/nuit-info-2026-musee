@@ -1,0 +1,8 @@
+page                         HTML brut HTML gzip JS brut   JS gzip fichiers JS
+/                               13.5       3.8   596.0     186.8      9
+/salles                         47.9       9.9   595.6     186.5      8
+/salles/sante                   16.0       4.4   595.6     186.5      8
+/frise                          18.3       3.6   566.3     175.2      7
+/oeuvres/vaccin-arn             13.2       3.6   596.0     186.8      9
+/couloir                         8.2       2.6   584.8     182.5      8
+(tailles en Ko)
