@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import MemoSocle from "@/components/MemoSocle";
 import styles from "@/components/MemoSocle.module.css";
-import { SEUIL, VIGILANCE } from "@/lib/capteur";
+import { SEUIL, SEUIL_RETOUR, VIGILANCE } from "@/lib/capteur";
 import { oeuvres } from "@/lib/oeuvres";
 import { parcours, salleDe } from "@/lib/salles";
 
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 export default async function PageCapteur({ searchParams }: PageProps<"/capteur">) {
   const { oeuvre: demande } = await searchParams;
   const oeuvre = oeuvres.find((o) => o.id === demande) ?? parcours[0];
-  const numero = parcours.findIndex((o) => o.id === oeuvre.id) + 1;
 
   return (
     <main style={{ "--lumiere": salleDe(oeuvre).lumiere } as React.CSSProperties}>
@@ -25,7 +24,11 @@ export default async function PageCapteur({ searchParams }: PageProps<"/capteur"
         Si le souvenir commence à s&apos;effacer, il ferme la vitrine et prévient la garde.
       </p>
 
-      <MemoSocle key={oeuvre.id} oeuvre={oeuvre} numero={numero} />
+      <p>
+        <Link href="/capteur/controle">Voir les 15 socles dans la salle de contrôle</Link>
+      </p>
+
+      <MemoSocle key={oeuvre.id} oeuvre={oeuvre} />
 
       <h2>L&apos;objet en bref</h2>
       <dl className={styles.fiche}>
@@ -33,7 +36,7 @@ export default async function PageCapteur({ searchParams }: PageProps<"/capteur"
           <dt>Ce qu&apos;il mesure</dt>
           <dd>
             La température, l&apos;humidité de l&apos;air et la lumière qui tombe sur l&apos;œuvre, une fois par
-            seconde.
+            seconde. Il garde la dernière minute en mémoire.
           </dd>
         </div>
         <div>
@@ -86,6 +89,11 @@ export default async function PageCapteur({ searchParams }: PageProps<"/capteur"
           </span>
         </li>
       </ul>
+      <p>
+        La vitrine ne se rouvre qu&apos;au-dessus de {SEUIL_RETOUR} %. Cet écart évite qu&apos;elle s&apos;ouvre et se
+        ferme sans arrêt quand la mesure hésite autour du seuil. Le socle prévient aussi <em>avant</em> l&apos;alerte :
+        il prolonge la tendance des 6 dernières secondes et annonce dans combien de temps le seuil sera franchi.
+      </p>
 
       <h2>Les autres socles</h2>
       <ul className={styles.autres}>
