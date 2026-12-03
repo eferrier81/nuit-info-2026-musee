@@ -1,13 +1,13 @@
 "use client";
-import { oeuvres } from "@/lib/oeuvres";
 import { useSouvenirs } from "@/lib/souvenirs";
 
-export default function Compteur() {
-  const sauves = useSouvenirs();
-  const n = oeuvres.filter((o) => sauves.includes(o.id)).length;
+// Reçoit seulement les id des œuvres, pas toutes leurs données.
+export default function Compteur({ ids }: { ids: string[] }) {
+  const sauves = new Set(useSouvenirs());
+  const n = ids.filter((id) => sauves.has(id)).length;
   return (
     <p className="compteur">
-      {n} sur {oeuvres.length} souvenirs sauvés
+      {n} sur {ids.length} souvenirs sauvés
     </p>
   );
 }
