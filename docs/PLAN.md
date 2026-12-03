@@ -50,7 +50,7 @@ Le chef d'équipe s'occupe du Musée. Ce plan ne décide pas de son contenu.
 
 | Heure | Étape |
 |---|---|
-| Avant 19h | Valider les 5 défis |
+| Avant 21h30 | Valider les 5 défis |
 | 19h–19h45 | Dépôt prêt, page vide en ligne, format des œuvres choisi |
 | 19h45–2h | Chacun code sa partie |
 | 2h–5h | Tout assembler |
