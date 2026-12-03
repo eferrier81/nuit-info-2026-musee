@@ -246,13 +246,24 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
   );
   scene.add(poussiere);
 
-  function pose(i: number) {
-    if (i <= 0) return { p: V(0, 1.75, 5.5), d: V(petit.matches ? 0 : -0.48, 0.06, -1).normalize() };
-    if (i > N) return { p: V(0.4, 1.75, -N * PAS - 1), d: V(petit.matches ? 0 : 0.36, 0.06, 1).normalize() };
-    const { s, z } = pieces[i - 1];
-    const etroit = petit.matches;
-    const p = V(s * (etroit ? -1.9 : -1.2), 1.75, z);
-    return { p, d: V(s * 4, etroit ? 0.82 : 2.22, z - (etroit ? 0 : 1.5)).sub(p).normalize() };
+  // Deux poses réutilisées à chaque image, pour ne pas créer de vecteurs 60 fois par seconde.
+  const poseA = { p: V(0, 0, 0), d: V(0, 0, 0) };
+  const poseB = { p: V(0, 0, 0), d: V(0, 0, 0) };
+  function pose(i: number, sortie: { p: THREE.Vector3; d: THREE.Vector3 }) {
+    const { p, d } = sortie;
+    if (i <= 0) {
+      p.set(0, 1.75, 5.5);
+      d.set(petit.matches ? 0 : -0.48, 0.06, -1).normalize();
+    } else if (i > N) {
+      p.set(0.4, 1.75, -N * PAS - 1);
+      d.set(petit.matches ? 0 : 0.36, 0.06, 1).normalize();
+    } else {
+      const { s, z } = pieces[i - 1];
+      const etroit = petit.matches;
+      p.set(s * (etroit ? -1.9 : -1.2), 1.75, z);
+      d.set(s * 4, etroit ? 0.82 : 2.22, z - (etroit ? 0 : 1.5)).sub(p).normalize();
+    }
+    return sortie;
   }
 
   const borne = (i: number) => Math.min(N + 1, Math.max(0, i));
@@ -275,6 +286,8 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
   let temps = 0;
   let boucle = 0;
   const regard = V(0, 0, -1);
+  const avance = V(0, 0, 0);
+  const cote = V(0, 0, 0);
 
   const lire = () => {
     const max = course();
@@ -358,14 +371,14 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     const i = Math.min(N, Math.floor(t));
     const u = t - i;
     const e = u * u * u * (u * (6 * u - 15) + 10);
-    const A = pose(i);
-    const B = pose(i + 1);
+    const A = pose(i, poseA);
+    const B = pose(i + 1, poseB);
     const marche = Math.sin(Math.PI * e);
     camera.position.lerpVectors(A.p, B.p, e);
     if (!calme) camera.position.y += Math.sin(temps * 5.2) * 0.018 * marche * Math.min(1, Math.abs(cible - t) * 3);
-    regard.copy(A.d).lerp(B.d, e).add(V(0, 0, (i === N ? 0.6 : -1.5) * marche)).normalize();
+    regard.copy(A.d).lerp(B.d, e).add(avance.set(0, 0, (i === N ? 0.6 : -1.5) * marche)).normalize();
     if (!calme) {
-      regard.addScaledVector(V(-regard.z, 0, regard.x), sx * 0.12);
+      regard.addScaledVector(cote.set(-regard.z, 0, regard.x), sx * 0.12);
       regard.y -= sy * 0.08;
     }
     camera.lookAt(camera.position.x + regard.x, camera.position.y + regard.y, camera.position.z + regard.z);

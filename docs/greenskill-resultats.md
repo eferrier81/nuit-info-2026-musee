@@ -48,8 +48,7 @@ Pas retenu : `.find` sur 5 salles ou 15 œuvres (calculé une fois au build, gai
 
 ### Corrections
 
-Elles sont dans [`greenskill-mesures/corrections-musee.patch`](greenskill-mesures/corrections-musee.patch), **pas encore appliquées** : il faut l'accord de l'équipe Musée.
-Pour les appliquer : `git apply docs/greenskill-mesures/corrections-musee.patch`.
+Elles sont dans [`greenskill-mesures/corrections-musee.patch`](greenskill-mesures/corrections-musee.patch), **appliquées sur le site** avec l'accord de l'équipe Musée.
 
 1. `Tableau` devient un composant serveur ; seul un petit `MarqueSauve` (nouveau, client) lit les souvenirs et pose `data-sauve`.
 2. `Compteur` reçoit la liste des id (`app/page.tsx`) au lieu d'importer les œuvres ; recherche dans un `Set`.
@@ -76,3 +75,14 @@ Résultat vérifié identique :
 - `npm run lint` et `npm run build` réussis avec les corrections.
 
 `/frise` et `/couloir` ne changent pas (ils n'utilisent ni `Tableau` ni `Compteur`).
+
+### Contrôle sur le site complet
+
+Refait avec les défis CGI et Cyberg ajoutés, sur un PC Windows, avec le même outil (gzip) :
+
+| Mesure | Avant | Après | Gain |
+|---|---|---|---|
+| HTML de `/salles` | 9,5 Ko | 4,8 Ko | −49 % |
+| JS de `/salles` | 193,6 Ko | 188,1 Ko | −2,8 % |
+| JS de l'accueil | 193,9 Ko | 188,1 Ko | −3,0 % |
+| HTML d'une visite de 3 œuvres (Cyberg) | 4,3 Ko | 3,3 Ko | −23 % |
