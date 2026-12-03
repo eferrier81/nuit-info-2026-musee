@@ -46,6 +46,9 @@ export default async function PageOeuvre({ params }: PageProps<"/oeuvres/[id]">)
         <p>
           <Link href={`/couloir#${oeuvre.id}`}>La voir dans le couloir</Link>
         </p>
+        <p>
+          <Link href={`/capteur?oeuvre=${oeuvre.id}`}>Voir son MémoSocle : ce souvenir est-il stable ?</Link>
+        </p>
       </div>
     </main>
   );

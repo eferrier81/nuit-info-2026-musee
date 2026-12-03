@@ -1,0 +1,422 @@
+/* Le MémoSocle. Couleurs d'état : toujours avec une icône et un mot, jamais seules. */
+.socle {
+  --etat: #0aac23;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-areas:
+    "vitrine panneau"
+    "courbe courbe";
+  gap: 40px 4vw;
+  align-items: start;
+}
+
+.socle[data-etat="fragile"] {
+  --etat: #fbb315;
+}
+
+.socle[data-etat="efface"] {
+  --etat: #dc3c3d;
+}
+
+/* La vitrine et son socle */
+.vitrine {
+  grid-area: vitrine;
+  position: relative;
+  padding: 6% 6% 0;
+  isolation: isolate;
+}
+
+.vitrine::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 20%;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--lumiere) 25%, transparent);
+  opacity: 0.35;
+  transition: opacity 1.2s;
+}
+
+.socle[data-etat="efface"] .vitrine::before {
+  opacity: 0.08;
+}
+
+.cadre {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 6px solid #050505;
+  background: #050505;
+}
+
+.cadre img {
+  object-fit: cover;
+  transition: filter 1s;
+}
+
+.verre {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #ffffff14 0 18%, transparent 18% 30%, #ffffff0a 30% 36%, transparent 36%);
+  pointer-events: none;
+}
+
+.volet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 500;
+  background: repeating-linear-gradient(180deg, #1b1a19 0 14px, #121110 14px 16px);
+  border-bottom: 4px solid var(--etat);
+  translate: 0 -101%;
+  transition: translate 1.4s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.socle[data-etat="efface"] .volet {
+  translate: 0 0;
+}
+
+.base {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -3%;
+  padding: 16px 20px 14px;
+  background: linear-gradient(#2a2826, #181716);
+  border-top: 1px solid #4a4742;
+}
+
+.base span:nth-child(2) {
+  white-space: nowrap;
+}
+
+.base span:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.led {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--etat);
+  box-shadow: 0 0 12px var(--etat);
+}
+
+.socle[data-etat="efface"] .base span:nth-child(2) {
+  white-space: nowrap;
+}
+
+.base span:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.led {
+  animation: clignote 0.8s steps(2) infinite;
+}
+
+@keyframes clignote {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Le panneau de mesures */
+.panneau {
+  grid-area: panneau;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.panneau p {
+  margin: 0;
+}
+
+.oeuvre {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+
+.grand {
+  display: flex;
+  flex-direction: column;
+}
+
+.valeur {
+  font-size: clamp(64px, 8vw, 116px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 4px 6px;
+  border: 1px solid var(--etat);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--etat);
+  color: #0b0b0b;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.message {
+  min-height: 3.1em;
+}
+
+.socle[data-etat="efface"] .message {
+  font-weight: 600;
+}
+
+.mesures {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.mesures li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  background: var(--mur);
+  border-top: 2px solid #4a4742;
+}
+
+.chiffre {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffre small {
+  font-size: 16px;
+  color: var(--doux);
+}
+
+.etincelle {
+  width: 100%;
+  height: 30px;
+  margin: 4px 0;
+  color: var(--lumiere);
+}
+
+/* La courbe */
+.courbe {
+  grid-area: courbe;
+}
+
+.courbe h2 {
+  margin-top: 0;
+}
+
+.figure {
+  margin: 0;
+}
+
+.zone {
+  position: relative;
+}
+
+.zone svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.zoneAlerte {
+  fill: #dc3c3d;
+  opacity: 0.1;
+}
+
+.grille {
+  stroke: #303030;
+  stroke-width: 1;
+}
+
+.axe {
+  stroke: #6b675f;
+  stroke-width: 1;
+}
+
+.seuil {
+  stroke: #dc3c3d;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.graduation {
+  fill: var(--doux);
+  font-size: 14px;
+}
+
+.trace {
+  fill: none;
+  stroke: var(--lumiere);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.point {
+  fill: var(--lumiere);
+  stroke: var(--nuit);
+  stroke-width: 2;
+}
+
+.viseur {
+  stroke: var(--doux);
+  stroke-width: 1;
+}
+
+.bulle {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 8px;
+  background: var(--mur);
+  border: 1px solid #4a4742;
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 12px 0;
+}
+
+.bulle[data-droite="true"] {
+  translate: calc(-100% - 12px) 0;
+}
+
+.tableau {
+  margin-top: 16px;
+}
+
+.tableau summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.tableau td,
+.tableau th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* La fiche de l'objet, sous le direct */
+.fiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 28px 32px;
+  margin: 0;
+}
+
+.fiche div {
+  border-top: 1px solid #4a4742;
+  padding-top: 12px;
+}
+
+.fiche dt {
+  color: var(--lumiere);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.fiche dd {
+  margin: 0;
+}
+
+.etats {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.etats li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  max-width: none;
+}
+
+.etats .icone {
+  flex: none;
+  align-self: center;
+}
+
+.autres {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.autres a {
+  display: inline-block;
+  padding: 8px 14px 6px;
+  border: 1px solid #4a4742;
+  text-decoration: none;
+  font-size: 16px;
+}
+
+.autres a:hover,
+.autres a[aria-current] {
+  border-color: var(--clair);
+}
+
+@media (max-width: 820px) {
+  .socle {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "vitrine"
+      "panneau"
+      "courbe";
+  }
+
+  .mesures {
+    grid-template-columns: 1fr;
+  }
+
+  .mesures li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+
+  .etincelle {
+    grid-column: 1 / -1;
+  }
+}
