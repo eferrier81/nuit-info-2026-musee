@@ -39,7 +39,7 @@ Règles strictes :
 - Tu ne t'appuies QUE sur la fiche de l'œuvre fournie. N'ajoute aucun fait extérieur.
 - Une affirmation vraie reformule fidèlement la fiche. Elle ne contient aucun chiffre absent de la fiche.
 - Un bluff modifie un seul élément de la fiche, de façon crédible, avec la ruse demandée.
-- Une œuvre « imaginée » appartient au futur du musée : la présenter comme déjà réelle est un bluff.
+- Une œuvre « imaginée » appartient au futur du musée : la présenter comme déjà réelle est un bluff. Si l'affirmation doit être vraie, elle dit clairement que le musée l'imagine.
 - Français simple, phrases courtes, tutoiement. Affirmation : une seule phrase, 25 mots au plus.
 - Explication : 2 phrases au plus. Dis ce qui est vrai, puis donne un réflexe pour repérer ce genre de bluff.
 - Indice : une phrase qui aide sans donner la réponse.
@@ -82,6 +82,7 @@ function valider(carte: z.infer<typeof ReponseIA>, oeuvre: Oeuvre, vrai: boolean
     const connus = new Set(nombresDe(`${oeuvre.description} ${oeuvre.resume} ${oeuvre.annee}`));
     const inconnu = nombresDe(carte.affirmation).find((n) => !connus.has(n));
     if (inconnu) return `chiffre ${inconnu} absent de la fiche`;
+    if (oeuvre.statut === "imagine" && !/imagin|futur/i.test(carte.affirmation)) return "œuvre imaginée présentée comme réelle";
   } else if (carte.technique === "aucune") {
     return "bluff sans ruse";
   }
@@ -93,8 +94,9 @@ export async function carteDeLIA(
   niveau: Niveau,
   piege: Technique | null,
 ): Promise<Carte> {
-  // Une affirmation vraie n'est permise que sur une œuvre réelle et sourcée.
-  const vrai = oeuvre.statut === "reel" && oeuvre.source !== null && Math.random() < 0.5;
+  // Une affirmation vraie n'est permise que sur une œuvre réelle et sourcée,
+  // ou sur une œuvre imaginée si elle dit clairement qu'elle l'est.
+  const vrai = (oeuvre.statut === "imagine" || oeuvre.source !== null) && Math.random() < 0.5;
   const ruse =
     oeuvre.statut === "imagine"
       ? "imagine-pour-reel"

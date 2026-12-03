@@ -108,5 +108,35 @@
     "indice": "Relis comment le collectif partage son idée.",
     "niveau": "expert",
     "technique": "imagine-pour-reel"
+  },
+  {
+    "id": "carte-12",
+    "oeuvreId": "peau-imprimee",
+    "affirmation": "Le musée imagine qu'en 2038, un hôpital imprime de la peau à partir de quelques cellules du patient.",
+    "vrai": true,
+    "explication": "C'est vrai : le musée imagine bien ce souvenir du futur. La carte dit clairement qu'il est imaginé, donc elle ne trompe personne.",
+    "indice": "Regarde si la carte parle d'un fait ou d'un futur imaginé.",
+    "niveau": "intermediaire",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-13",
+    "oeuvreId": "batterie-algues",
+    "affirmation": "Dans le futur imaginé par le musée, la batterie en algues naît d'un bocal oublié près d'un vieux circuit.",
+    "vrai": true,
+    "explication": "C'est vrai : dans ce souvenir imaginé, deux étudiantes oublient un bocal d'algues, et la lampe brille encore le lendemain.",
+    "indice": "Beaucoup de découvertes commencent par un oubli.",
+    "niveau": "expert",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-14",
+    "oeuvreId": "traducteur-gestes",
+    "affirmation": "Le musée imagine pour 2034 des lunettes qui traduisent les langues des signes.",
+    "vrai": true,
+    "explication": "C'est vrai : le traducteur de gestes est un souvenir du futur, imaginé pour 2034. La carte ne le présente pas comme déjà réel.",
+    "indice": "Regarde si la carte parle d'un fait ou d'un futur imaginé.",
+    "niveau": "debutant",
+    "technique": "aucune"
   }
 ]

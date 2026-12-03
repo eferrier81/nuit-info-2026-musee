@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import TableDeJeu from "@/components/casino/TableDeJeu";
 
 export const metadata: Metadata = {
-  title: "Vrai ou bluff ? · Le musée des réussites de l'Humanité",
+  title: "Vrai ou bluff ?",
   description:
     "Mise des jetons sans valeur : cette affirmation sur une œuvre du musée est-elle vraie, ou est-ce un bluff du Croupier IA ?",
 };

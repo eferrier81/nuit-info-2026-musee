@@ -8,7 +8,7 @@ Dans le musée des réussites de l'Humanité, le visiteur affronte un **Croupier
 
 ## Où est la fonctionnalité et comment l'utiliser
 
-- Page : **`/cartes`** (lien depuis l'accueil : « Jouer à Vrai ou bluff ? »).
+- Page : **`/cartes`** (lien « Vrai ou bluff » dans le menu).
 - Les **fiches d'œuvres** s'ouvrent depuis la table (liste « Gagner des jetons », bouton 🎲, ou bouton « Découvrir l'œuvre » après chaque carte).
 
 Déroulé :
@@ -47,7 +47,7 @@ Deux niveaux, pour que le jeu marche toujours.
   2. l'adapte au **niveau** du visiteur (bluff grossier, plausible ou très fin) ;
   3. vise la **ruse qui piège le plus ce visiteur** (date décalée, chiffre modifié, mot absolu…) ;
   4. écrit l'explication et un indice.
-- **Garde-fous** : une carte « vraie » n'est permise que sur une œuvre réelle avec source ; chaque chiffre d'une carte vraie doit exister dans la fiche (sinon la carte est rejetée) ; longueurs vérifiées ; quota par visiteur et global ; délai maximum. Toute carte écrite par l'IA porte l'étiquette « 🤖 Écrite par l'IA ».
+- **Garde-fous** : une carte « vraie » n'est permise que sur une œuvre réelle avec source, ou sur une œuvre imaginée si elle dit clairement qu'elle l'est ; chaque chiffre d'une carte vraie doit exister dans la fiche (sinon la carte est rejetée) ; longueurs vérifiées ; quota par visiteur et global ; délai maximum. Toute carte écrite par l'IA porte l'étiquette « 🤖 Écrite par l'IA ».
 
 ### 2. Le cerveau du Croupier (algorithmes, sans réseau)
 
@@ -56,8 +56,8 @@ Dans `lib/casino/croupier.ts` :
 - **Modèle du joueur de type Elo** : estime la probabilité que le visiteur réponde juste. Elle donne la **cote** affichée et fait évoluer son niveau (Valet → Dame → Roi).
 - **Difficulté adaptative** : choisit le niveau de carte qui donne environ 65 % de chances (assez dur pour apprendre, assez facile pour rester motivé).
 - **Choix de l'œuvre** : vise les salles où le visiteur se trompe le plus (lissage de Laplace), plus la nouveauté.
-- **Générateur de bluffs** : si l'IA est coupée, il fabrique des cartes à partir des fiches (décale une date ou modifie un chiffre, plus finement au niveau expert ; présente une œuvre imaginée comme réelle).
-- Repli final : 11 cartes écrites à la main dans `data/cartes.json`.
+- **Générateur de bluffs** : si l'IA est coupée, il fabrique des cartes à partir des fiches (décale une date ou modifie un chiffre, plus finement au niveau expert ; présente une œuvre imaginée comme réelle). Environ une carte sur deux est vraie, pour toutes les œuvres.
+- Cartes maison : 14 cartes écrites à la main dans `data/cartes.json`.
 
 Le jeu se joue donc sans clé d'IA, sans réseau, et même si le serveur ne répond pas.
 
@@ -116,6 +116,6 @@ Sans clé, le jeu fonctionne avec l'algorithme et les cartes du fichier.
 | `lib/casino/ia.ts` | Appel à Claude et vérification des cartes |
 | `lib/casino/etat.ts` | Jetons et profil dans le navigateur |
 | `lib/casino/son.ts` | Sons synthétisés |
-| `data/cartes.json` | 11 cartes écrites à la main |
+| `data/cartes.json` | 14 cartes écrites à la main |
 
 Pour l'équipe Musée : sur une future page d'œuvre, ajouter `<RecompenseLecture oeuvreId={oeuvre.id} />` (dans `components/casino/RecompenseLecture.tsx`) donne le jeton de lecture.

@@ -39,6 +39,8 @@ function charger() {
     if (brut) {
       const lu = JSON.parse(brut) as Partial<EtatCasino>;
       etat = { ...ETAT_INITIAL, ...lu, profil: { ...profilVide(), ...lu.profil } };
+      if (!Number.isFinite(etat.jetons)) etat.jetons = JETONS_DEPART;
+      if (!Array.isArray(etat.oeuvresLues)) etat.oeuvresLues = [];
     }
   } catch {
     // Stockage bloqué (navigation privée) : on joue quand même, sans mémoire.

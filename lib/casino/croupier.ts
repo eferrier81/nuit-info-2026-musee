@@ -148,7 +148,14 @@ export function choisirOeuvre(oeuvres: Oeuvre[], profil: Profil, hasard: Hasard 
 
 const MOIS =
   /^\s*(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i;
-const NOMBRE = /\d+(?:,\d+)?/g;
+/** Un nombre entier ou à virgule, avec ses espaces de milliers (« 160 000 »). */
+const NOMBRE = /(?:(?<!\d)\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d)|\d+)(?:,\d+)?/g;
+/** Un nombre collé à un mot fait partie d'un nom (« Covid-19 ») : on n'y touche pas. */
+const COLLE_A_UN_MOT = /\p{L}-?$/u;
+const POURCENT = /^[\s\u00a0\u202f]*%/;
+const PREMIER_MOT = /^(?:le|la|les|l'|un|une|en|à|au|aux|du|des|de|dans|sur|pour|avec|depuis|plus|on|si|ses|son|sa)(?:\b|(?<='))/i;
+/** Un fait réel s'est déjà passé : une fausse date dans le futur se verrait tout de suite. */
+const ANNEE_ACTUELLE = 2026;
 const PRONOM_EN_TETE = /^(il|elle|ils|elles|leur|leurs|seuls?|seules?|ce|cette|c'est|de ce)\b/i;
 
 function phrases(texte: string): string[] {
@@ -161,8 +168,9 @@ function phrases(texte: string): string[] {
 function nombresUtilisables(phrase: string): { valeur: string; index: number }[] {
   const resultat: { valeur: string; index: number }[] = [];
   for (const m of phrase.matchAll(NOMBRE)) {
+    const avant = phrase.slice(0, m.index);
     const apres = phrase.slice((m.index ?? 0) + m[0].length);
-    if (!MOIS.test(apres)) resultat.push({ valeur: m[0], index: m.index ?? 0 });
+    if (!MOIS.test(apres) && !COLLE_A_UN_MOT.test(avant)) resultat.push({ valeur: m[0], index: m.index ?? 0 });
   }
   return resultat;
 }
@@ -173,22 +181,100 @@ function decalageAnnee(niveau: Niveau, hasard: Hasard): number {
   return hasard() < 0.5 ? -d : d;
 }
 
-function nombreFaux(valeur: string, niveau: Niveau, hasard: Hasard): string {
-  const n = Number(valeur.replace(",", "."));
-  if (Number.isInteger(n) && n >= 1900 && n <= 2100) return String(n + decalageAnnee(niveau, hasard));
-  const facteur = { debutant: 10, intermediaire: 3, expert: 1.5 }[niveau];
-  const faux = hasard() < 0.5 && n / facteur >= 1 ? n / facteur : n * facteur;
-  const arrondi = n % 1 === 0 ? Math.round(faux) : Math.round(faux * 10) / 10;
-  return String(arrondi === n ? arrondi + 1 : arrondi).replace(".", ",");
+function lireNombre(valeur: string): number {
+  return Number(valeur.replace(/\s/g, "").replace(",", "."));
 }
 
+function ecrireNombre(n: number): string {
+  const [entier, decimales] = String(n).split(".");
+  const groupe = entier.replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+  return decimales ? `${groupe},${decimales}` : groupe;
+}
+
+function estAnnee(valeur: string): boolean {
+  return /^(?:19|20)\d{2}$/.test(valeur);
+}
+
+function fausseAnnee(annee: number, niveau: Niveau, hasard: Hasard): number {
+  const decalage = decalageAnnee(niveau, hasard);
+  return annee <= ANNEE_ACTUELLE && annee + decalage >= ANNEE_ACTUELLE ? annee - Math.abs(decalage) : annee + decalage;
+}
+
+/** Garde autant de chiffres utiles que l'original : 160 000 donne 53 000, pas 53 333. */
+function arrondir(n: number, modele: number): number {
+  const utiles = Math.max(2, String(modele).replace(/\D/g, "").replace(/0+$/, "").length);
+  return Number(n.toPrecision(utiles));
+}
+
+function nombreFaux(valeur: string, niveau: Niveau, hasard: Hasard, pourcentage: boolean): string {
+  const n = lireNombre(valeur);
+  if (estAnnee(valeur)) return String(fausseAnnee(n, niveau, hasard));
+  const facteur = { debutant: 10, intermediaire: 3, expert: 1.5 }[niveau];
+  const peutBaisser = n / facteur >= 2;
+  const peutMonter = !pourcentage || n * facteur <= 100;
+  const baisse = peutBaisser && (!peutMonter || hasard() < 0.5);
+  const faux = arrondir(baisse ? n / facteur : peutMonter ? n * facteur : n / 2, n);
+  const propre = Number.isInteger(n) ? Math.round(faux) : faux;
+  return ecrireNombre(propre === n ? n + 1 : propre);
+}
+
+/** Met la première lettre en minuscule, sauf si c'est peut-être un nom propre. */
 function minuscule(phrase: string): string {
-  return phrase.charAt(0).toLowerCase() + phrase.slice(1);
+  return PREMIER_MOT.test(phrase) ? phrase.charAt(0).toLowerCase() + phrase.slice(1) : phrase;
+}
+
+/**
+ * Une œuvre imaginée donne aussi des cartes vraies : ce qui est vrai, c'est qu'elle est imaginée.
+ * Sinon il suffirait de répondre « bluff » à chaque fois.
+ */
+function genererCarteImaginee(oeuvre: Oeuvre, base: Pick<Carte, "id" | "oeuvreId" | "niveau" | "origine">, hasard: Hasard): Carte {
+  const auFutur = (annee: number) =>
+    [
+      `Dans le musée, « ${oeuvre.nom} » est un souvenir du futur, daté de ${annee}.`,
+      `« ${oeuvre.nom} » n'existe pas encore : le musée l'imagine pour ${annee}.`,
+    ][Math.floor(hasard() * 2)];
+
+  if (hasard() < 0.5) {
+    return {
+      ...base,
+      affirmation: auFutur(oeuvre.annee),
+      vrai: true,
+      explication: `C'est vrai : « ${oeuvre.nom} » est une œuvre imaginée par le musée, datée de ${oeuvre.annee}. Elle n'a pas de source, car elle n'est pas encore arrivée.`,
+      indice: "Cherche la source et l'année de l'œuvre.",
+      technique: "aucune",
+    };
+  }
+
+  if (hasard() < 0.5) {
+    const decalage = decalageAnnee(base.niveau, hasard);
+    const faux = oeuvre.annee + decalage > ANNEE_ACTUELLE ? oeuvre.annee + decalage : oeuvre.annee - decalage;
+    return {
+      ...base,
+      affirmation: auFutur(faux),
+      vrai: false,
+      explication: `C'est un bluff : « ${oeuvre.nom} » est bien une œuvre imaginée, mais le musée la date de ${oeuvre.annee}, pas de ${faux}.`,
+      indice: "Une date, ça se vérifie.",
+      technique: "date-decalee",
+    };
+  }
+
+  const annee = ANNEE_ACTUELLE - 2 - Math.floor(hasard() * 10);
+  return {
+    ...base,
+    affirmation: [
+      `« ${oeuvre.nom} » est une réussite réelle, arrivée en ${annee}.`,
+      `« ${oeuvre.nom} » existe déjà : ce souvenir n'est plus imaginé depuis ${annee}.`,
+    ][Math.floor(hasard() * 2)],
+    vrai: false,
+    explication: `C'est un bluff : « ${oeuvre.nom} » est une œuvre imaginée par le musée, datée de ${oeuvre.annee}. Le Croupier l'a présentée comme un fait réel. Une œuvre imaginée n'a jamais de source.`,
+    indice: "Cherche la source de l'œuvre : en a-t-elle une ?",
+    technique: "imagine-pour-reel",
+  };
 }
 
 /**
  * Fabrique une carte à partir des données d'une œuvre.
- * Une affirmation « vraie » vient toujours mot pour mot d'une œuvre réelle et sourcée.
+ * Sur une œuvre réelle, une affirmation « vraie » vient toujours mot pour mot de sa fiche.
  */
 export function genererCarte(
   oeuvre: Oeuvre,
@@ -196,26 +282,14 @@ export function genererCarte(
   hasard: Hasard = Math.random,
 ): Carte {
   const base = {
+    id: `gen-${oeuvre.id}-${Math.floor(hasard() * 1e6).toString(36)}`,
     oeuvreId: oeuvre.id,
     niveau,
     origine: "generateur" as const,
   };
-  const graine = Math.floor(hasard() * 1e6).toString(36);
 
   if (oeuvre.statut === "imagine" || !oeuvre.source) {
-    const annee = oeuvre.annee - (8 + Math.floor(hasard() * 10)) - Math.max(0, oeuvre.annee - 2025);
-    return {
-      ...base,
-      id: `gen-${oeuvre.id}-${graine}`,
-      affirmation:
-        niveau === "debutant"
-          ? `« ${oeuvre.nom} » est une réussite réelle, déjà arrivée avant 2026.`
-          : `Dès ${annee}, ${minuscule(oeuvre.resume.replace(/\.$/, ""))} : c'est une réalité.`,
-      vrai: false,
-      explication: `C'est un bluff : « ${oeuvre.nom} » est une œuvre imaginée par le musée, datée de ${oeuvre.annee}. Le Croupier l'a présentée comme un fait réel. Une œuvre imaginée n'a jamais de source.`,
-      indice: "Cherche la source de l'œuvre : en a-t-elle une ?",
-      technique: "imagine-pour-reel",
-    };
+    return genererCarteImaginee(oeuvre, base, hasard);
   }
 
   // On préfère les phrases qui se comprennent seules (sans « Il », « Leur »… en tête).
@@ -226,16 +300,15 @@ export function genererCarte(
   const contexte = (texte: string) => `À propos de « ${oeuvre.nom} » : ${minuscule(texte)}`;
 
   if (!phrase) {
-    const fausseAnnee = oeuvre.annee + decalageAnnee(niveau, hasard);
+    const fausse = fausseAnnee(oeuvre.annee, niveau, hasard);
     const vrai = hasard() < 0.5;
     return {
       ...base,
-      id: `gen-${oeuvre.id}-${graine}`,
-      affirmation: `« ${oeuvre.nom} » date de ${vrai ? oeuvre.annee : fausseAnnee}.`,
+      affirmation: `« ${oeuvre.nom} » date de ${vrai ? oeuvre.annee : fausse}.`,
       vrai,
       explication: vrai
         ? `C'est vrai : cette réussite date bien de ${oeuvre.annee}.`
-        : `C'est un bluff : la bonne date est ${oeuvre.annee}. Le Croupier l'a décalée de ${Math.abs(fausseAnnee - oeuvre.annee)} ans.`,
+        : `C'est un bluff : la bonne date est ${oeuvre.annee}. Le Croupier l'a décalée de ${Math.abs(fausse - oeuvre.annee)} an${Math.abs(fausse - oeuvre.annee) > 1 ? "s" : ""}.`,
       indice: "Pense à ce qui se passait dans le monde à cette époque.",
       technique: vrai ? "aucune" : "date-decalee",
     };
@@ -244,7 +317,6 @@ export function genererCarte(
   if (hasard() < 0.5) {
     return {
       ...base,
-      id: `gen-${oeuvre.id}-${graine}`,
       affirmation: contexte(phrase),
       vrai: true,
       explication: `C'est vrai : cette phrase vient mot pour mot de la fiche de l'œuvre, appuyée par sa source.`,
@@ -255,22 +327,22 @@ export function genererCarte(
 
   const nombres = nombresUtilisables(phrase);
   const cible = nombres[Math.floor(hasard() * nombres.length)];
-  const faux = nombreFaux(cible.valeur, niveau, hasard);
-  const truquee = phrase.slice(0, cible.index) + faux + phrase.slice(cible.index + cible.valeur.length);
-  const estAnnee = Number(cible.valeur) >= 1900 && Number(cible.valeur) <= 2100;
+  const suite = phrase.slice(cible.index + cible.valeur.length);
+  const faux = nombreFaux(cible.valeur, niveau, hasard, POURCENT.test(suite));
+  const truquee = phrase.slice(0, cible.index) + faux + suite;
+  const uneAnnee = estAnnee(cible.valeur);
 
   return {
     ...base,
-    id: `gen-${oeuvre.id}-${graine}`,
-    affirmation: contexte(truquee),
+      affirmation: contexte(truquee),
     vrai: false,
-    explication: `C'est un bluff : ${estAnnee ? "la vraie date" : "le vrai chiffre"} est ${cible.valeur}, pas ${faux}. ${
+    explication: `C'est un bluff : ${uneAnnee ? "la vraie date" : "le vrai chiffre"} est ${cible.valeur}, pas ${faux}. ${
       niveau === "expert"
         ? "L'écart était petit : c'est ainsi que se cachent les meilleurs bluffs."
         : "Un ordre de grandeur qui surprend mérite toujours une vérification."
     }`,
-    indice: estAnnee ? "Une date, ça se vérifie." : "Un seul chiffre a été touché.",
-    technique: estAnnee ? "date-decalee" : "chiffre-modifie",
+    indice: uneAnnee ? "Une date, ça se vérifie." : "Un seul chiffre a été touché.",
+    technique: uneAnnee ? "date-decalee" : "chiffre-modifie",
   };
 }
 
@@ -297,5 +369,5 @@ export function donnerCarteLocale(
 
 /** Les nombres présents dans un texte, pour vérifier qu'une IA n'invente rien. */
 export function nombresDe(texte: string): string[] {
-  return [...texte.matchAll(NOMBRE)].map((m) => m[0]);
+  return [...texte.matchAll(NOMBRE)].map((m) => m[0].replace(/\s/g, ""));
 }

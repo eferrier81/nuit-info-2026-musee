@@ -193,6 +193,11 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
   // Raccourcis clavier et code secret.
   useEffect(() => {
     function surTouche(e: KeyboardEvent) {
+      if (pluie) {
+        // Le jackpot est ouvert : Échap le ferme, le reste du jeu attend.
+        if (e.key === "Escape") setPluie(null);
+        return;
+      }
       konami.current = [...konami.current, e.key].slice(-KONAMI.length);
       if (konami.current.join() === KONAMI.join()) {
         modifierEtat((s) => ({ ...s, vegas: !s.vegas }));
@@ -290,7 +295,7 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
                         {ORIGINES[carte.origine]}
                       </span>
                     </div>
-                    <p className={styles.affirmation}>« {carte.affirmation} »</p>
+                    <p className={styles.affirmation}>{carte.affirmation}</p>
                     <div className={styles.enteteCarte}>
                       <span className={styles.etiquette}>Niveau {NIVEAUX[carte.niveau].libelle}</span>
                       <span className={styles.etiquette}>
@@ -319,7 +324,7 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
                           {carte.vrai ? "VRAI" : "un BLUFF"} ({resultat.delta > 0 ? "+" : ""}
                           {resultat.delta} jeton{Math.abs(resultat.delta) > 1 ? "s" : ""})
                         </h2>
-                        <p>« {carte.affirmation} »</p>
+                        <p>{carte.affirmation}</p>
                         <p>{carte.explication}</p>
                         {!carte.vrai && carte.technique !== "aucune" && (
                           <p className={styles.note}>
