@@ -27,9 +27,36 @@ Le plan est dans [docs/PLAN.md](docs/PLAN.md).
 
 ## Défi Cyberg : une IA visite le musée (serveur MCP)
 
+### C'est quoi ?
+
+C'est **une porte d'entrée sur le site du musée pour les IA**.
+
+Normalement, une IA comme Claude ne peut pas utiliser notre site : elle ne voit pas les œuvres et ne peut pas cliquer. Avec ce serveur MCP, Claude se branche sur le musée et l'utilise lui-même.
+
+### Ce qui se passe pendant la démo
+
+1. On écrit à Claude : *« Prépare-moi une visite de 15 minutes sur la santé et l'espace. »*
+2. Claude cherche tout seul dans les œuvres du musée et choisit celles qui collent au thème.
+3. Il crée la visite et donne un lien.
+4. On clique : la page `/visite` du musée s'ouvre avec le parcours. On y voit les œuvres dans l'ordre, la salle et la durée de chacune, et si elle est réelle ou imaginée.
+
+Ensuite : *« Signe le livre d'or pour moi : super musée ! »*. Claude montre d'abord le message et demande si c'est OK. Il ne l'écrit sur la page `/livre-dor` qu'après notre « oui ».
+
+### Pourquoi c'est intéressant
+
+Le visiteur n'a plus besoin de chercher lui-même dans le site : il demande à son IA et elle prépare tout. Et c'est sécurisé : l'IA ne peut rien supprimer, et elle ne peut rien écrire sans l'accord du visiteur.
+
+### Où le voir
+
+- **En local** : `npm install` puis `npm run dev`, et ouvrir http://localhost:3000/visite?oeuvres=image-trou-noir,peau-imprimee,accord-de-paris&titre=Ma%20visite ou http://localhost:3000/livre-dor (aussi dans le menu).
+- **En ligne avant la fusion** : le lien d'aperçu que le bot Vercel met en commentaire de la pull request.
+- **En ligne après la fusion** : https://nuit-info-2026-musee.vercel.app
+
 Adresse du serveur : `https://nuit-info-2026-musee.vercel.app/api/mcp` (en local : `http://localhost:3000/api/mcp`).
 
-### Les 6 outils
+### Les 6 actions que l'IA peut faire sur le site
+
+Le jury en demande au moins 3.
 
 | Outil | Type | Rôle |
 |---|---|---|
