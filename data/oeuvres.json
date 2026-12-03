@@ -103,5 +103,218 @@
     "impact": null,
     "source": "https://unfccc.int/fr/process-and-meetings/l-accord-de-paris/qu-est-ce-que-l-accord-de-paris",
     "credit": "Arnaud Bouissou, MEDDE / SG COP21, CC0 (Wikimedia Commons)"
+  },
+  {
+    "id": "vaccin-arn",
+    "nom": "Le vaccin à ARN messager",
+    "annee": 2020,
+    "salle": "sante",
+    "statut": "reel",
+    "resume": "Un vaccin qui donne au corps un mode d'emploi pour se défendre.",
+    "description": "Le 2 décembre 2020, le Royaume-Uni autorise le vaccin de Pfizer et BioNTech contre le Covid-19. Il ne contient pas de virus. Il donne à nos cellules un petit message, l'ARN, qui apprend au corps à se défendre. Cette idée vient de longues recherches. En 2023, Katalin Karikó et Drew Weissman reçoivent le prix Nobel de médecine pour les découvertes qui l'ont rendue possible.",
+    "image": "/oeuvres/vaccin-arn.webp",
+    "imageAlt": "Une main gantée de bleu tient un petit flacon de vaccin contre le Covid-19.",
+    "credit": "U.S. Secretary of Defense, domaine public",
+    "motsCles": [
+      "vaccin",
+      "santé",
+      "ARN",
+      "Covid-19",
+      "recherche"
+    ],
+    "rarete": "rare",
+    "impact": null,
+    "source": "https://www.nobelprize.org/prizes/medicine/2023/press-release/"
+  },
+  {
+    "id": "fin-paludisme",
+    "nom": "Le dernier malade du paludisme",
+    "annee": 2041,
+    "salle": "sante",
+    "statut": "imagine",
+    "resume": "Le jour où un village a fêté la toute dernière guérison.",
+    "description": "En 2041, une petite fille sort de l'infirmerie de son village. Elle est la dernière personne au monde à avoir eu le paludisme. Il a fallu des vaccins, des moustiquaires et des milliers de soignants qui marchaient de maison en maison. Ce soir-là, tout le village allume des lampes. On garde ici la moustiquaire de son lit, devenue inutile.",
+    "image": "/oeuvres/fin-paludisme.webp",
+    "imageAlt": "Une moustiquaire blanche pliée sur un petit lit en bois vide. Par la fenêtre, des dizaines de lanternes brillent dans la nuit.",
+    "credit": "Image générée par IA (Gemini)",
+    "motsCles": [
+      "paludisme",
+      "vaccin",
+      "santé",
+      "guérison",
+      "moustique"
+    ],
+    "rarete": "legendaire",
+    "impact": 250,
+    "source": null
+  },
+  {
+    "id": "couche-ozone",
+    "nom": "La couche d'ozone se répare",
+    "annee": 2023,
+    "salle": "planete",
+    "statut": "reel",
+    "resume": "La preuve qu'on peut réparer la planète en s'y mettant tous.",
+    "description": "La couche d'ozone nous protège du soleil, mais certains produits l'abîmaient. En 1987, les pays signent le protocole de Montréal pour les arrêter. En janvier 2023, des experts de l'ONU confirment que près de 99 % de ces produits interdits ont été abandonnés. Si l'on continue, la couche d'ozone devrait retrouver son niveau de 1980 vers 2040 presque partout, vers 2045 en Arctique et vers 2066 en Antarctique.",
+    "image": "/oeuvres/couche-ozone.webp",
+    "imageAlt": "Carte de la couche d'ozone au-dessus de l'Antarctique en septembre 2023. Le trou apparaît en rouge, sur un fond noir.",
+    "credit": "NASA Earth Observatory, Lauren Dauphin, domaine public",
+    "motsCles": [
+      "ozone",
+      "climat",
+      "protocole de Montréal",
+      "planète"
+    ],
+    "rarete": "legendaire",
+    "impact": null,
+    "source": "https://news.un.org/en/story/2023/01/1132277"
+  },
+  {
+    "id": "fleuve-potable",
+    "nom": "Le fleuve redevenu potable",
+    "annee": 2036,
+    "salle": "planete",
+    "statut": "imagine",
+    "resume": "Des enfants remplissent leur verre directement dans le fleuve.",
+    "description": "En 2036, un vieux fleuve pollué redevient assez propre pour être bu. Pendant dix ans, les habitants ont planté des roseaux qui filtrent l'eau et fermé les tuyaux qui la salissaient. Le premier jour, des enfants remplissent un verre devant tout le monde. Puis les loutres reviennent, et avec elles les baignades d'été.",
+    "image": "/oeuvres/fleuve-potable.webp",
+    "imageAlt": "Une main tient un verre d'eau très claire au-dessus d'un fleuve calme. On voit les galets au fond, et une loutre nage au loin.",
+    "credit": "Image générée par IA (Gemini)",
+    "motsCles": [
+      "eau",
+      "fleuve",
+      "nature",
+      "pollution",
+      "roseau"
+    ],
+    "rarete": "rare",
+    "impact": 20,
+    "source": null
+  },
+  {
+    "id": "images-webb",
+    "nom": "Les premières images du télescope James Webb",
+    "annee": 2022,
+    "salle": "espace",
+    "statut": "reel",
+    "resume": "Un télescope qui voit naître les étoiles à travers la poussière.",
+    "description": "Le 12 juillet 2022, le télescope James Webb montre la nébuleuse de la Carène comme personne ne l'avait vue. On dirait des montagnes sous un ciel étoilé. C'est en fait le bord d'un immense nuage de gaz, à environ 7 600 années-lumière. Ses plus hauts sommets mesurent près de 58 années-lumière. Le télescope voit à travers la poussière, là où naissent les étoiles.",
+    "image": "/oeuvres/images-webb.webp",
+    "imageAlt": "Un nuage de gaz orange aux bords découpés comme des montagnes, sous un ciel bleu rempli d'étoiles.",
+    "credit": "NASA, ESA, CSA, STScI, domaine public",
+    "motsCles": [
+      "télescope",
+      "étoile",
+      "James Webb",
+      "nébuleuse"
+    ],
+    "rarete": "rare",
+    "impact": null,
+    "source": "https://esawebb.org/news/weic2205/"
+  },
+  {
+    "id": "potager-lune",
+    "nom": "Le potager sur la Lune",
+    "annee": 2042,
+    "salle": "espace",
+    "statut": "imagine",
+    "resume": "La première tomate mûre, cueillie sous un dôme lunaire.",
+    "description": "En 2042, une tomate rougit sur la Lune. Elle a poussé sous un petit dôme, dans de la poussière lunaire mélangée à du compost. L'eau vient de la glace cachée dans les cratères. L'équipe coupe la tomate en six, une part pour chacun. La méthode sert ensuite sur Terre, pour cultiver dans les déserts avec très peu d'eau.",
+    "image": "/oeuvres/potager-lune.webp",
+    "imageAlt": "Sous une cloche de verre, un plant de tomates porte une seule tomate rouge. La Terre apparaît derrière, par une fenêtre.",
+    "credit": "Image générée par IA (Gemini)",
+    "motsCles": [
+      "Lune",
+      "potager",
+      "nourriture",
+      "désert"
+    ],
+    "rarete": "rare",
+    "impact": 8,
+    "source": null
+  },
+  {
+    "id": "velos-partages",
+    "nom": "Les vélos partagés de Paris",
+    "annee": 2007,
+    "salle": "quotidien",
+    "statut": "reel",
+    "resume": "Prendre un vélo ici, le rendre là-bas.",
+    "description": "Le 15 juillet 2007, Paris ouvre Vélib'. On prend un vélo dans une station et on le rend dans une autre. Rennes et Lyon avaient déjà essayé, mais à Paris le service change d'échelle. Les débuts sont difficiles, avec des vélos volés ou cassés. Le service tient bon : en juin 2025, on compte plus de 160 000 locations par jour.",
+    "image": "/oeuvres/velos-partages.webp",
+    "imageAlt": "Une rangée de vélos gris Vélib' attachés à leur station, dans une rue pavée de Paris.",
+    "credit": "LWY, CC BY 2.0, via Wikimedia Commons",
+    "motsCles": [
+      "vélo",
+      "ville",
+      "partage",
+      "transport"
+    ],
+    "rarete": "commune",
+    "impact": null,
+    "source": "https://fr.wikipedia.org/wiki/V%C3%A9lib%27"
+  },
+  {
+    "id": "vetement-grandit",
+    "nom": "Le vêtement qui grandit",
+    "annee": 2033,
+    "salle": "quotidien",
+    "statut": "imagine",
+    "resume": "Un manteau qui s'allonge chaque année avec l'enfant.",
+    "description": "En 2033, une couturière invente un manteau qui suit la taille de l'enfant. Le tissu est plié comme un accordéon et se libère un peu chaque année. Le même manteau va de trois à dix ans, puis passe au petit frère ou à la voisine. Les familles dépensent moins, et on jette beaucoup moins de vêtements.",
+    "image": "/oeuvres/vetement-grandit.webp",
+    "imageAlt": "Un petit manteau jaune tout en plis sur un mannequin de couture, entouré de bobines de fil.",
+    "credit": "Image générée par IA (Gemini)",
+    "motsCles": [
+      "vêtement",
+      "enfant",
+      "recyclage",
+      "couture"
+    ],
+    "rarete": "commune",
+    "impact": 60,
+    "source": null
+  },
+  {
+    "id": "traite-haute-mer",
+    "nom": "Le traité de la haute mer",
+    "annee": 2026,
+    "salle": "ensemble",
+    "statut": "reel",
+    "resume": "Protéger ensemble l'océan qui n'appartient à personne.",
+    "description": "La haute mer n'appartient à aucun pays, et peu de règles la protégeaient. Le 17 janvier 2026, un traité des Nations unies entre en vigueur. Il concerne environ la moitié de la surface de la Terre. Les pays peuvent maintenant y créer des zones protégées. À ce moment-là, 81 parties l'avaient ratifié et 145 pays l'avaient signé, selon la Commission européenne.",
+    "image": "/oeuvres/traite-haute-mer.webp",
+    "imageAlt": "Une baleine à bosse nage seule dans une eau bleu profond.",
+    "credit": "Image d'illustration : National Marine Sanctuaries, domaine public",
+    "motsCles": [
+      "océan",
+      "traité",
+      "Nations unies",
+      "baleine"
+    ],
+    "rarete": "rare",
+    "impact": null,
+    "source": "https://oceans-and-fisheries.ec.europa.eu/news/high-seas-treaty-enters-force-milestone-ocean-conservation-2026-01-16_en"
+  },
+  {
+    "id": "bibliotheque-langues",
+    "nom": "La bibliothèque de toutes les langues",
+    "annee": 2045,
+    "salle": "ensemble",
+    "statut": "imagine",
+    "resume": "Un lieu où l'on entend toutes les voix du monde.",
+    "description": "En 2045, une bibliothèque réunit toutes les langues parlées sur Terre. On n'y lit pas, on y écoute. Chaque langue a été donnée par ceux qui la parlent : une berceuse, une recette, une blague. Même des langues qui avaient disparu y revivent grâce à de vieux enregistrements. Des enfants y apprennent à nouveau celle de leurs arrière-grands-parents.",
+    "image": "/oeuvres/bibliotheque-langues.webp",
+    "imageAlt": "Une bibliothèque ronde remplie de petites cloches lumineuses. Au centre, un fauteuil violet et un cornet d'écoute en cuivre.",
+    "credit": "Image générée par IA (Gemini)",
+    "motsCles": [
+      "langue",
+      "voix",
+      "mémoire",
+      "bibliothèque"
+    ],
+    "rarete": "legendaire",
+    "impact": 90,
+    "source": null
   }
 ]

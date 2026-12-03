@@ -4,7 +4,7 @@ import type { Oeuvre } from "@/lib/oeuvres";
 // Le couloir 3D du musée. La lumière est peinte par des shaders légers :
 // aucun vrai projecteur 3D, pour rester fluide sur un petit ordinateur.
 
-export type Piece = { oeuvre: Oeuvre; lumiere: string; mot: string | null };
+export type Piece = { oeuvre: Oeuvre; lumiere: string; mot: string };
 
 type Options = {
   zone: HTMLElement;
@@ -51,20 +51,17 @@ void main(){float l=pow(smoothstep(1.,0.,length(u-.5)*2.),1.6);gl_FragColor=vec4
   });
 }
 
-function murEclaire(couleur: string, texte: THREE.Texture | null) {
+function murEclaire(couleur: string, texte: THREE.Texture) {
   const m = lumiere(couleur, texte);
   m.transparent = false;
   m.depthWrite = true;
   m.blending = THREE.NormalBlending;
-  m.defines = texte ? { MOT: 1 } : {};
   m.fragmentShader = `uniform vec3 c;uniform float f,k0;uniform sampler2D m;varying vec2 u;
 void main(){vec2 p=vec2((u.x-.5)*9.,u.y*6.);
 float l=pow(smoothstep(1.,0.,length(vec2(p.x/3.5,(p.y-2.5)/2.9))),1.5);
 float w=0.;
-#ifdef MOT
 vec2 t=vec2(p.x/(4.6*k0)+.5,(p.y-mix(3.4,3.72,(k0-.7)/.3))/(1.15*k0)+.5);
 if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)w=texture2D(m,t).a;
-#endif
 vec3 k=c*l*f*(.26+w*.9)+vec3(.002+w*.008);
 k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)*.0025;
 gl_FragColor=vec4(max(k,0.),1.);
@@ -165,6 +162,13 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
   geoFaisceau.translate(0, -2.3, 0);
   const chargeur = new THREE.TextureLoader();
 
+  const textes = new Map<string, THREE.Texture>();
+  const texteDe = (mot: string) => {
+    const t = textes.get(mot) ?? texteMural(mot, police);
+    textes.set(mot, t);
+    return t;
+  };
+
   let reveil = 0;
   const pieces = liste.map(({ oeuvre, lumiere: couleur, mot }, i) => {
     const s = i % 2 ? 1 : -1;
@@ -174,7 +178,7 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     g.rotation.y = (-s * Math.PI) / 2;
     scene.add(g);
 
-    const mur = new THREE.Mesh(geoMur, murEclaire(couleur, mot ? texteMural(mot, police) : null));
+    const mur = new THREE.Mesh(geoMur, murEclaire(couleur, texteDe(mot)));
     mur.position.set(s * 4, 3, z);
     mur.rotation.y = g.rotation.y;
     scene.add(mur);

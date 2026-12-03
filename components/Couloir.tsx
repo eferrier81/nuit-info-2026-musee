@@ -31,10 +31,10 @@ export default function Couloir() {
         if (parti || !zone.current) return;
         const m = await ouvrirCouloir({
           zone: zone.current,
-          pieces: parcours.map((oeuvre, i) => ({
+          pieces: parcours.map((oeuvre) => ({
             oeuvre,
             lumiere: salleDe(oeuvre).lumiere,
-            mot: parcours[i - 1]?.salle === oeuvre.salle ? null : salleDe(oeuvre).nom,
+            mot: salleDe(oeuvre).nom,
           })),
           sauves: souvenirsSauves(),
           depart: viser(),
