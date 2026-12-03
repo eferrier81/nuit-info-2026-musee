@@ -189,6 +189,7 @@ td {
 }
 
 .entete nav a {
+  white-space: nowrap;
   padding: 8px 12px;
   color: #d8d3cb;
 }
@@ -455,8 +456,7 @@ section.salle h2 {
   .entete nav {
     max-width: 100%;
     margin-left: -10px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
   }
 
   .entete nav a {

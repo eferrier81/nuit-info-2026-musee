@@ -4,6 +4,7 @@ export const menu = [
   { href: "/couloir", nom: "Visite" },
   { href: "/salles", nom: "Salles" },
   { href: "/frise", nom: "Frise" },
+  { href: "/livre-dor", nom: "Livre d'or" },
   // myDiL : { href: "/capteur", nom: "MémoSocle" },
-  // CGI : { href: "/cartes", nom: "Vrai ou bluff" },
+  { href: "/cartes", nom: "Vrai ou bluff" },
 ];
