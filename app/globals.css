@@ -476,6 +476,18 @@ section.salle h2 {
   color: var(--lumiere);
 }
 
+.verification select {
+  max-width: 100%;
+}
+
+.verification [tabindex="-1"] {
+  scroll-margin-top: 120px;
+}
+
+.historique .etiquette {
+  margin-left: 0;
+}
+
 .verification caption {
   text-align: left;
   padding-bottom: 8px;
