@@ -1,0 +1,107 @@
+[
+  {
+    "id": "peau-imprimee",
+    "nom": "La peau imprimée en une nuit",
+    "annee": 2038,
+    "salle": "sante",
+    "statut": "imagine",
+    "resume": "Une peau neuve, imprimée pendant que le patient dort.",
+    "description": "En 2038, une petite équipe d'hôpital réussit à imprimer de la peau à partir de quelques cellules du patient. L'imprimante travaille toute la nuit, au pied du lit. Au matin, la peau est prête à être posée. Les grands brûlés n'attendent plus des semaines. L'équipe choisit de donner ses plans à tous les hôpitaux du monde.",
+    "image": "/oeuvres/peau-imprimee.webp",
+    "imageAlt": "Sous une vitrine de verre, une imprimante rose dépose une feuille de peau sur un plateau lumineux. Au loin, une personne est allongée dans un lit d'hôpital.",
+    "motsCles": [
+      "greffe",
+      "brûlure",
+      "hôpital",
+      "impression"
+    ],
+    "rarete": "legendaire",
+    "impact": 12,
+    "source": null,
+    "credit": "Image générée par IA (Gemini)"
+  },
+  {
+    "id": "batterie-algues",
+    "nom": "La batterie en algues",
+    "annee": 2031,
+    "salle": "planete",
+    "statut": "imagine",
+    "resume": "Une batterie qui pousse dans l'eau et se composte à la fin.",
+    "description": "En 2031, deux étudiantes oublient un bocal d'algues près d'un vieux circuit. Le lendemain, la lampe brille encore. De ce hasard naît une batterie sans métal rare, qui pousse en bassin. Une fois usée, elle finit au compost. Des villages loin de tout s'éclairent enfin, sans dépendre de personne.",
+    "image": "/oeuvres/batterie-algues.webp",
+    "imageAlt": "Un grand bocal rempli d'algues vertes, relié par des fils de cuivre à une ampoule allumée, sur une table en bois.",
+    "motsCles": [
+      "énergie",
+      "algue",
+      "recyclage",
+      "lumière"
+    ],
+    "rarete": "rare",
+    "impact": 45,
+    "source": null,
+    "credit": "Image générée par IA (Gemini)"
+  },
+  {
+    "id": "image-trou-noir",
+    "nom": "La première image d'un trou noir",
+    "annee": 2019,
+    "salle": "espace",
+    "statut": "reel",
+    "resume": "Huit radiotélescopes réunis pour photographier l'invisible.",
+    "description": "Le 10 avril 2019, le monde découvre un anneau de lumière autour d'une ombre. C'est la première image d'un trou noir, au cœur de la galaxie Messier 87. Il se trouve à environ 55 millions d'années-lumière. Pour le voir, plus de 200 scientifiques ont réuni huit radiotélescopes répartis sur la Terre. Seuls, aucun d'eux n'y serait arrivé.",
+    "image": "/oeuvres/image-trou-noir.webp",
+    "imageAlt": "Un anneau de lumière orange et jaune, un peu flou, autour d'une ombre noire.",
+    "motsCles": [
+      "trou noir",
+      "télescope",
+      "galaxie",
+      "coopération"
+    ],
+    "rarete": "legendaire",
+    "impact": null,
+    "source": "https://www.eso.org/public/france/news/eso1907/",
+    "credit": "EHT Collaboration / ESO, CC BY 4.0"
+  },
+  {
+    "id": "traducteur-gestes",
+    "nom": "Le traducteur de gestes",
+    "annee": 2034,
+    "salle": "quotidien",
+    "statut": "imagine",
+    "resume": "Des lunettes qui traduisent les langues des signes en direct.",
+    "description": "En 2034, un collectif de personnes sourdes et d'ingénieurs crée des lunettes pour ceux qui ne signent pas. Elles affichent la traduction des signes au moment où ils sont faits. Le collectif refuse de vendre son idée et la partage librement. Au guichet, à l'école ou chez le médecin, chacun peut enfin se comprendre.",
+    "image": "/oeuvres/traducteur-gestes.webp",
+    "imageAlt": "Des lunettes fines et dorées posées sur un comptoir. Derrière, deux mains font des signes entourés de traits de lumière.",
+    "motsCles": [
+      "langue des signes",
+      "lunettes",
+      "accessibilité",
+      "traduction"
+    ],
+    "rarete": "commune",
+    "impact": 30,
+    "source": null,
+    "credit": "Image générée par IA (Gemini)"
+  },
+  {
+    "id": "accord-de-paris",
+    "nom": "L'Accord de Paris",
+    "annee": 2015,
+    "salle": "ensemble",
+    "statut": "reel",
+    "resume": "Le jour où le monde s'est mis d'accord pour le climat.",
+    "description": "Le 12 décembre 2015, à Paris, 196 Parties adoptent un accord commun pour lutter contre le changement climatique. Leur but : garder la hausse des températures bien en dessous de 2 °C, et essayer de la limiter à 1,5 °C. C'est une promesse difficile à tenir, mais faite ensemble.",
+    "image": "/oeuvres/accord-de-paris.webp",
+    "imageAlt": "À la tribune de la COP21, cinq personnes se tiennent la main et lèvent les bras devant l'inscription « Nations Unies, Conférence sur les changements climatiques 2015, Paris, France ».",
+    "motsCles": [
+      "climat",
+      "accord",
+      "pays",
+      "température"
+    ],
+    "rarete": "rare",
+    "impact": null,
+    "source": "https://unfccc.int/fr/process-and-meetings/l-accord-de-paris/qu-est-ce-que-l-accord-de-paris",
+    "credit": "Arnaud Bouissou, MEDDE / SG COP21, CC0 (Wikimedia Commons)"
+  }
+]

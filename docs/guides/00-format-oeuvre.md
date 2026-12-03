@@ -23,6 +23,7 @@
 | `description` | 5 à 8 lignes | Musée |
 | `image` | `/oeuvres/peau-imprimee.webp` | Musée, CGI |
 | `imageAlt` | Dessin d'une imprimante de peau | Accessibilité |
+| `credit` | Image générée par IA (Gemini) | Dire d'où vient l'image |
 | `motsCles` | `["greffe"]` | Cyberg : la recherche |
 | `rarete` | `commune`, `rare` ou `legendaire` | CGI : les cartes |
 | `impact` | 12 (millions de personnes aidées), ou `null` | BGH : le chiffre à vérifier |
@@ -30,8 +31,8 @@
 
 ## Trois règles
 
-1. Une œuvre **réelle** a toujours une source.
-2. Une œuvre **imaginée** est annoncée comme imaginée. Son impact est inventé, et on le dit.
+1. Une œuvre **réelle** a toujours une source et une vraie image, avec son auteur.
+2. Une œuvre **imaginée** est annoncée comme imaginée. Son impact est inventé et son image vient d'une IA : on le dit.
 3. Pour une œuvre réelle, si on ne connaît pas l'impact, on met `null`. On n'invente pas.
 
 ## Idées de salles
@@ -62,6 +63,7 @@ Visez **15 œuvres** : 3 par salle. Commencez par 5, une par salle, pour débloq
     "description": "À compléter.",
     "image": "/oeuvres/peau-imprimee.webp",
     "imageAlt": "Dessin d'une imprimante de peau",
+    "credit": "Image générée par IA (Gemini)",
     "motsCles": ["greffe"],
     "rarete": "legendaire",
     "impact": 12,
@@ -87,6 +89,7 @@ export type Oeuvre = {
   description: string;
   image: string;
   imageAlt: string;
+  credit: string;
   motsCles: string[];
   rarete: "commune" | "rare" | "legendaire";
   impact: number | null;
