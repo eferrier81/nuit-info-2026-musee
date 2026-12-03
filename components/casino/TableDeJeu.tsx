@@ -299,8 +299,8 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
                     <div className={styles.enteteCarte}>
                       <span className={styles.etiquette}>Niveau {NIVEAUX[carte.niveau].libelle}</span>
                       <span className={styles.etiquette}>
-                        Carte {oeuvreCarte.rarete}
-                        {BONUS_RARETE[oeuvreCarte.rarete] > 0 && ` · +${BONUS_RARETE[oeuvreCarte.rarete]} jeton bonus`}
+                        Carte {oeuvreCarte.rarete.replace("legendaire", "légendaire")}
+                        {BONUS_RARETE[oeuvreCarte.rarete] > 0 && ` · +${BONUS_RARETE[oeuvreCarte.rarete]} jeton${BONUS_RARETE[oeuvreCarte.rarete] > 1 ? "s" : ""} bonus`}
                       </span>
                     </div>
                     {indiceVu && (

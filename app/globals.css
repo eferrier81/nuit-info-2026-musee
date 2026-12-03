@@ -456,8 +456,7 @@ section.salle h2 {
   .entete nav {
     max-width: 100%;
     margin-left: -10px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
   }
 
   .entete nav a {
