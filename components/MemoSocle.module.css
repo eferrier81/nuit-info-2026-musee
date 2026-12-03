@@ -4,8 +4,10 @@
   margin-top: 24px;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: auto 1fr auto;
   grid-template-areas:
     "vitrine panneau"
+    "commandes panneau"
     "courbe courbe";
   gap: 40px 4vw;
   align-items: start;
@@ -112,6 +114,7 @@
 }
 
 .led {
+  flex: none;
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -119,16 +122,7 @@
   box-shadow: 0 0 12px var(--etat);
 }
 
-.socle[data-etat="efface"] .base span:nth-child(2) {
-  white-space: nowrap;
-}
-
-.base span:last-child {
-  margin-left: auto;
-  white-space: nowrap;
-}
-
-.led {
+.socle[data-etat="efface"] .led {
   animation: clignote 0.8s steps(2) infinite;
 }
 
@@ -136,6 +130,19 @@
   50% {
     opacity: 0.25;
   }
+}
+
+/* Les commandes, sous la vitrine */
+.commandes {
+  grid-area: commandes;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.commandes p {
+  margin: 0;
 }
 
 /* Le panneau de mesures */
@@ -726,9 +733,11 @@ a.carte:hover .carteNom {
   }
 
   .socle {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-template-areas:
       "vitrine"
+      "commandes"
       "panneau"
       "courbe";
   }
@@ -745,5 +754,12 @@ a.carte:hover .carteNom {
 
   .etincelle {
     grid-column: 1 / -1;
+  }
+}
+
+/* Petit écran : le voyant reste, le texte secondaire laisse la place. */
+@media (max-width: 480px) {
+  .base span:last-child {
+    display: none;
   }
 }

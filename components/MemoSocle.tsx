@@ -36,6 +36,43 @@ export default function MemoSocle({ oeuvre }: { oeuvre: Oeuvre }) {
     <section className={styles.socle} data-etat={e} aria-labelledby="titre-socle">
       <Vitrine oeuvre={oeuvre} flou={flou} ferme={e === "efface"} />
 
+      {/* Juste sous la vitrine : on la voit se fermer, et l'alerte ne déplace pas le bouton. */}
+      <div className={styles.commandes}>
+        <fieldset className={styles.causes} disabled={!socle}>
+          <legend className="doux petit">Cause du dépassement</legend>
+          {(Object.keys(CAUSES) as Cause[]).map((c) => (
+            <label key={c}>
+              <input
+                type="radio"
+                name="cause"
+                value={c}
+                checked={causeAffichee === c}
+                onChange={() => choisir(c)}
+              />
+              <span>{CAUSES[c].nom}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div className={styles.boutons}>
+          <button
+            className={actif ? "plein" : undefined}
+            disabled={!socle}
+            aria-pressed={actif !== null}
+            onClick={() => (actif ? normaliser(oeuvre.id) : declencher(oeuvre.id, choix))}
+          >
+            {actif ? "Revenir à la normale" : "Simuler un dépassement"}
+          </button>
+          <button disabled={!reseau} aria-pressed={reseau?.son ?? false} onClick={basculerSon}>
+            {reseau?.son ? "Son de l'alerte : activé" : "Son de l'alerte : coupé"}
+          </button>
+        </div>
+        <p className="doux petit">{CAUSES[causeAffichee].explication}</p>
+        <p className={styles.prevision} data-visible={prevision !== null}>
+          {prevision?.sens === "baisse" && `Au rythme actuel, sous le seuil dans ${prevision.dans} s environ.`}
+          {prevision?.sens === "remonte" && `Ça remonte : réouverture prévue dans ${prevision.dans} s environ.`}
+        </p>
+      </div>
+
       <div className={styles.panneau}>
         <h2 id="titre-socle" className={styles.oeuvre}>
           <span className="doux petit">Sous l&apos;œuvre</span>
@@ -52,10 +89,6 @@ export default function MemoSocle({ oeuvre }: { oeuvre: Oeuvre }) {
         </p>
         <p role="status" className={styles.message}>
           {valeur === null ? "Mesure en cours…" : MESSAGES[e].texte}
-        </p>
-        <p className={styles.prevision} data-visible={prevision !== null}>
-          {prevision?.sens === "baisse" && `Au rythme actuel, sous le seuil dans ${prevision.dans} s environ.`}
-          {prevision?.sens === "remonte" && `Ça remonte : réouverture prévue dans ${prevision.dans} s environ.`}
         </p>
 
         {alerteEnCours && (
@@ -78,37 +111,6 @@ export default function MemoSocle({ oeuvre }: { oeuvre: Oeuvre }) {
             </li>
           ))}
         </ul>
-
-        <fieldset className={styles.causes} disabled={!socle}>
-          <legend className="doux petit">Cause du dépassement</legend>
-          {(Object.keys(CAUSES) as Cause[]).map((c) => (
-            <label key={c}>
-              <input
-                type="radio"
-                name="cause"
-                value={c}
-                checked={causeAffichee === c}
-                onChange={() => choisir(c)}
-              />
-              <span>{CAUSES[c].nom}</span>
-            </label>
-          ))}
-        </fieldset>
-        <p className="doux petit">{CAUSES[causeAffichee].explication}</p>
-
-        <div className={styles.boutons}>
-          <button
-            className={actif ? "plein" : undefined}
-            disabled={!socle}
-            aria-pressed={actif !== null}
-            onClick={() => (actif ? normaliser(oeuvre.id) : declencher(oeuvre.id, choix))}
-          >
-            {actif ? "Revenir à la normale" : "Simuler un dépassement"}
-          </button>
-          <button disabled={!reseau} aria-pressed={reseau?.son ?? false} onClick={basculerSon}>
-            {reseau?.son ? "Son de l'alerte : activé" : "Son de l'alerte : coupé"}
-          </button>
-        </div>
       </div>
 
       <div className={styles.courbe}>
