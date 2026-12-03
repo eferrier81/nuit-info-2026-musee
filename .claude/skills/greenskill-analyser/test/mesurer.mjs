@@ -51,10 +51,10 @@ async function mesurer(ouvrirPage) {
   return { ms, appels: api.compte.appels, ticsApresFermeture: api.compte.tics - ticsAvant, lignes: page.lignes };
 }
 
-// Temps du calcul seul (sans réseau) : médiane sur plusieurs tours, avec une API instantanée.
-async function tempsCalcul(ouvrirPage, tours = 20) {
+// Temps du calcul seul (sans réseau) : médiane sur 101 tours après 10 tours de chauffe, avec une API instantanée.
+async function tempsCalcul(ouvrirPage, tours = 101, chauffe = 10) {
   const durees = [];
-  for (let i = 0; i < tours; i++) {
+  for (let i = 0; i < chauffe + tours; i++) {
     const api = {
       tic() {},
       async fetch(url) {
@@ -66,7 +66,7 @@ async function tempsCalcul(ouvrirPage, tours = 20) {
     };
     const t0 = performance.now();
     const page = await ouvrirPage(api, oeuvres, visites);
-    durees.push(performance.now() - t0);
+    if (i >= chauffe) durees.push(performance.now() - t0);
     page.fermer();
   }
   durees.sort((a, b) => a - b);
@@ -84,7 +84,7 @@ const obtenu = empreinte(r.lignes);
 console.log(`Fichier                      : ${fichier}`);
 console.log(`Appels réseau                : ${r.appels}`);
 console.log(`Temps total (réseau simulé)  : ${r.ms.toFixed(0)} ms`);
-console.log(`Temps de calcul (médiane/20) : ${calcul.toFixed(2)} ms`);
+console.log(`Temps de calcul (méd./101)   : ${calcul.toFixed(2)} ms`);
 console.log(`Tics d'horloge après fermer  : ${r.ticsApresFermeture} (en 300 ms)`);
 console.log(`Même résultat                : ${obtenu === attendu ? "oui" : "NON"} (${obtenu})`);
 

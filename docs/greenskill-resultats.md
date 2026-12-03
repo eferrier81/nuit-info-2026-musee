@@ -7,16 +7,29 @@ Défi Salvia. Skill : `.claude/skills/greenskill-analyser/`. Utilisation : `/gre
 Code : `.claude/skills/greenskill-analyser/test/gaspilleur.mjs` (3 gaspillages volontaires).
 Correction : `test/corrige.mjs`. Mesure : `node .claude/skills/greenskill-analyser/test/mesurer.mjs <fichier>`.
 
+**Critère du guide rempli :** lancé dans une nouvelle session, `/greenskill-analyser test/gaspilleur.mjs` a trouvé seul les 3 gaspillages (règles 1, 2 et 3, gravité forte).
+
 Conditions : MacBook (Apple Silicon), Node 24.23.0, 300 œuvres, 20 000 visites, réseau simulé à 5 ms par appel.
+`mesurer.mjs` lancé 3 fois par version (valeur du milieu). Temps de calcul : médiane sur 101 tours, après 10 tours de chauffe, API instantanée.
 Le résultat est le même avant et après (empreinte `99785ae75651`).
 
 | Problème | Règle | Correction | Avant | Après | Gain |
 |---|---|---|---|---|---|
-| Un appel réseau par œuvre, dans une boucle | 1 | Un seul appel groupé `?ids=…` | 300 appels, 1 703 ms | 1 appel, 9 ms | −299 appels (−99,7 %), −99,5 % de temps |
-| `oeuvres.find` et `notes.find` dans `visites.map` | 3 | Deux `Map` construites une fois | 11,43 ms de calcul (médiane sur 20) | 2,45 ms | −79 % |
+| Un appel réseau par œuvre, dans une boucle | 1 | Un seul appel groupé `?ids=…` | 300 appels, 1 693 ms | 1 appel, 9 ms | −299 appels (−99,7 %), −99,5 % de temps |
+| `oeuvres.find` et `notes.find` dans `visites.map` | 3 | Deux `Map` construites une fois | 10,12 ms de calcul | 1,03 ms | −90 % |
 | `setInterval` jamais arrêté | 2 | `clearInterval` dans `fermer()` | 27 tours en 300 ms après fermeture | 0 | l'horloge s'arrête |
 
-Note : le temps de calcul « avant » compte aussi les 300 appels (instantanés) à la fausse API ; il ne mesure pas seulement la recherche.
+Part de chaque correction dans le temps de calcul (chaque correction seule, 101 tours) :
+
+| Version | Médiane | Gain |
+|---|---|---|
+| `gaspilleur.mjs` | 10,28 ms | — |
+| Appel groupé seul (règle 1) | 10,01 ms | −3 % |
+| `Map` seules (règle 3) | 1,05 ms | −90 % |
+| `corrige.mjs` (les deux) | 1,00 ms | −90 % |
+
+Le gain de calcul vient presque tout des `Map` ; l'appel groupé gagne sur le réseau (−299 appels), pas sur le calcul.
+Effet vu pendant la mesure : après 111 ouvertures de `gaspilleur.mjs`, Node ne s'arrête plus seul, car les horloges tournent toujours (règle 2).
 
 ## 2. Sur le code du musée
 
