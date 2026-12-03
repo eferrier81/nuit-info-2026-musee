@@ -2,15 +2,21 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Couloir as Moteur } from "@/lib/couloir3d";
-import { libelleStatut, parcours, salleDe, salles } from "@/lib/salles";
+import { libelleStatut, oeuvresDeSalle, parcours, salles } from "@/lib/salles";
 import { sauverSouvenir, souvenirsSauves, useSouvenirs } from "@/lib/souvenirs";
+import { ACCUEIL, etapeDe, etapes, PUPITRES } from "@/lib/visite3d";
 import styles from "./Couloir.module.css";
 
 const N = parcours.length;
 
-const sallesOuvertes = salles
-  .map((s) => ({ ...s, debut: parcours.findIndex((o) => o.salle === s.id) + 1 }))
-  .filter((s) => s.debut > 0);
+const FIN = etapes.length - 1;
+
+const sallesOuvertes = salles.map((s) => ({ ...s, debut: etapeDe(s.id) }));
+
+const lieux = [
+  { id: "hall" as const, nom: "Entrée", mur: "Le musée", lumiere: "#ffe6c2", titre: ACCUEIL.titre, texte: `${ACCUEIL.texte} ${ACCUEIL.note}` },
+  ...salles.map((s) => ({ id: s.id, nom: s.nom, mur: s.nom, lumiere: s.lumiere, titre: `Salle ${s.nom}`, texte: `${s.phrase} ${PUPITRES[s.id]}` })),
+];
 
 export default function Couloir() {
   const zone = useRef<HTMLDivElement>(null);
@@ -21,7 +27,7 @@ export default function Couloir() {
 
   useEffect(() => {
     let parti = false;
-    const viser = () => parcours.findIndex((o) => `#${o.id}` === location.hash) + 1;
+    const viser = () => Math.max(0, etapeDe(decodeURIComponent(location.hash)));
     const surAncre = () => {
       if (viser() > 0) moteur.current?.aller(viser());
     };
@@ -31,11 +37,8 @@ export default function Couloir() {
         if (parti || !zone.current) return;
         const m = await ouvrirCouloir({
           zone: zone.current,
-          pieces: parcours.map((oeuvre) => ({
-            oeuvre,
-            lumiere: salleDe(oeuvre).lumiere,
-            mot: salleDe(oeuvre).nom,
-          })),
+          etapes,
+          lieux,
           sauves: souvenirsSauves(),
           depart: viser(),
           surArret: setArret,
@@ -56,7 +59,12 @@ export default function Couloir() {
   }, []);
 
   const aller = (i: number) => moteur.current?.aller(i);
-  const oeuvre = arret >= 1 && arret <= N ? parcours[arret - 1] : null;
+  const etape = etapes[arret];
+  const oeuvre = etape.type === "oeuvre" ? etape.oeuvre : null;
+  const idSalle = etape.type === "salle" ? etape.salle : oeuvre?.salle;
+  const salle = etape.type === "salle" ? salles.find((s) => s.id === etape.salle)! : null;
+  // Comme sur les murs : œuvre à gauche, à droite, puis au fond.
+  const cote = oeuvre && oeuvresDeSalle(oeuvre.salle).indexOf(oeuvre) === 1 ? "gauche" : "droite";
   const sauve = !!oeuvre && sauves.includes(oeuvre.id);
   const total = parcours.filter((o) => sauves.includes(o.id)).length;
   const reste = N - total;
@@ -65,7 +73,7 @@ export default function Couloir() {
     return (
       <main>
         <h1>La visite</h1>
-        <p>Cet appareil ne peut pas afficher le couloir en 3D. Toutes les œuvres sont dans les salles.</p>
+        <p>Cet appareil ne peut pas afficher la visite en 3D. Toutes les œuvres sont dans les salles.</p>
         <p>
           <Link className="plein" href="/salles">
             Voir les salles
@@ -76,13 +84,13 @@ export default function Couloir() {
   }
 
   return (
-    <main className={styles.couloir} style={{ height: `${(N + 2) * 130}vh` }}>
+    <main className={styles.couloir} style={{ height: `${(FIN + 1) * 110}vh` }}>
       <div ref={zone} className={styles.scene} data-pret={etat === "pret"} />
 
       {arret === 0 && (
         <section className={`${styles.couche} ${styles.titre}`}>
           <h1>Se souvenir de 2046</h1>
-          <p>Le musée est plongé dans le noir. Avancez : chaque œuvre s&apos;éclaire à votre passage.</p>
+          <p>Le musée est plongé dans le noir. Avancez : chaque salle s&apos;éclaire à votre passage.</p>
           <p className="actions">
             <button className="plein" aria-disabled={etat !== "pret"} onClick={() => aller(1)}>
               {etat === "pret" ? "Commencer la visite" : "Ouverture du musée"}
@@ -93,8 +101,28 @@ export default function Couloir() {
       )}
 
       <div aria-live="polite">
+        {etape.type === "pupitre" && (
+          <article className={`${styles.couche} ${styles.cartel} ${styles.pupitre}`} data-cote="gauche">
+            <h2>{ACCUEIL.titre}</h2>
+            <p>{ACCUEIL.texte}</p>
+            <p className="doux">{ACCUEIL.note}</p>
+            <p className="actions">
+              <button className="plein" onClick={() => aller(arret + 1)}>
+                Entrer dans la première salle
+              </button>
+            </p>
+          </article>
+        )}
+        {salle && (
+          <article className={`${styles.couche} ${styles.cartel} ${styles.pupitre}`} data-cote="gauche">
+            <p className="doux">Salle</p>
+            <h2 className={styles.nomSalle}>{salle.nom}</h2>
+            <p>{salle.phrase}</p>
+            <p className="doux">{PUPITRES[salle.id]}</p>
+          </article>
+        )}
         {oeuvre && (
-          <article className={`${styles.couche} ${styles.cartel}`} data-cote={arret % 2 ? "droite" : "gauche"}>
+          <article className={`${styles.couche} ${styles.cartel}`} data-cote={cote}>
             <p className="annee">{oeuvre.annee}</p>
             <h2>{oeuvre.nom}</h2>
             <p className="doux">{libelleStatut(oeuvre)}</p>
@@ -117,7 +145,7 @@ export default function Couloir() {
         )}
       </div>
 
-      {arret > N && (
+      {arret === FIN && (
         <section className={`${styles.couche} ${styles.titre}`}>
           <h2>À vous d&apos;écrire la suite</h2>
           <p>
@@ -126,7 +154,7 @@ export default function Couloir() {
               : `Il reste ${reste} souvenir${reste > 1 ? "s" : ""} dans le noir.`}
           </p>
           <p className="actions">
-            <button className="plein" onClick={() => aller(1)}>
+            <button className="plein" onClick={() => aller(0)}>
               Refaire la visite
             </button>
             <Link href="/">Retour à l&apos;accueil</Link>
@@ -139,16 +167,16 @@ export default function Couloir() {
           <p>
             {total} sur {N} souvenirs sauvés
           </p>
-          <nav aria-label="Salles du couloir">
+          <nav aria-label="Salles du musée">
             {sallesOuvertes.map((s) => (
-              <button key={s.id} aria-current={oeuvre?.salle === s.id ? "step" : undefined} onClick={() => aller(s.debut)}>
+              <button key={s.id} aria-current={idSalle === s.id ? "step" : undefined} onClick={() => aller(s.debut)}>
                 {s.nom}
               </button>
             ))}
           </nav>
           <div>
             <button onClick={() => aller((moteur.current?.arret() ?? 0) - 1)}>Reculer</button>
-            <button disabled={arret > N} onClick={() => aller((moteur.current?.arret() ?? 0) + 1)}>
+            <button disabled={arret === FIN} onClick={() => aller((moteur.current?.arret() ?? 0) + 1)}>
               Avancer
             </button>
           </div>

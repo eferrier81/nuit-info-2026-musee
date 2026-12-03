@@ -1,14 +1,18 @@
 import * as THREE from "three";
-import type { Oeuvre } from "@/lib/oeuvres";
+import { batir, HAUT, LARGE, LONG, LONG_HALL, PLACES } from "@/lib/decor3d";
+import { TEINTES } from "@/lib/mobilier3d";
+import type { Etape } from "@/lib/visite3d";
+import type { Salle } from "@/lib/oeuvres";
 
-// Le couloir 3D du musée. La lumière est peinte par des shaders légers :
-// aucun vrai projecteur 3D, pour rester fluide sur un petit ordinateur.
+// La visite 3D du musée : un hall puis cinq salles en enfilade, une par thème.
+// Les murs et les objets sont dans decor3d, mobilier3d et objets3d.
 
-export type Piece = { oeuvre: Oeuvre; lumiere: string; mot: string };
+export type Lieu = { id: Salle | "hall"; nom: string; mur: string; lumiere: string; titre: string; texte: string };
 
 type Options = {
   zone: HTMLElement;
-  pieces: Piece[];
+  etapes: Etape[];
+  lieux: Lieu[]; // le hall, puis les salles dans l'ordre
   sauves: string[];
   depart: number;
   surArret: (arret: number) => void;
@@ -21,7 +25,6 @@ export type Couloir = {
   detruire: () => void;
 };
 
-const PAS = 9;
 const PETIT = "(max-width: 820px), (max-aspect-ratio: 95/100)";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -29,78 +32,6 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function doux(a: number, b: number, x: number) {
   const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return u * u * (3 - 2 * u);
-}
-
-function lumiere(couleur: string, texte: THREE.Texture | null) {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      c: { value: new THREE.Color(couleur) },
-      f: { value: 0 },
-      m: { value: texte },
-      k0: { value: 1 },
-    },
-    vertexShader: `varying vec2 u;
-void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform vec3 c;uniform float f;varying vec2 u;
-void main(){float l=pow(smoothstep(1.,0.,length(u-.5)*2.),1.6);gl_FragColor=vec4(c*l*f*.3,1.);
-#include <colorspace_fragment>
-}`,
-  });
-}
-
-function murEclaire(couleur: string, texte: THREE.Texture) {
-  const m = lumiere(couleur, texte);
-  m.transparent = false;
-  m.depthWrite = true;
-  m.blending = THREE.NormalBlending;
-  m.fragmentShader = `uniform vec3 c;uniform float f,k0;uniform sampler2D m;varying vec2 u;
-void main(){vec2 p=vec2((u.x-.5)*9.,u.y*6.);
-float l=pow(smoothstep(1.,0.,length(vec2(p.x/3.5,(p.y-2.5)/2.9))),1.5);
-float w=0.;
-vec2 t=vec2(p.x/(4.6*k0)+.5,(p.y-mix(3.4,3.72,(k0-.7)/.3))/(1.15*k0)+.5);
-if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)w=texture2D(m,t).a;
-vec3 k=c*l*f*(.26+w*.9)+vec3(.002+w*.008);
-k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)*.0025;
-gl_FragColor=vec4(max(k,0.),1.);
-#include <colorspace_fragment>
-}`;
-  return m;
-}
-
-function faisceau(couleur: string) {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
-    uniforms: { c: { value: new THREE.Color(couleur) }, f: { value: 0 } },
-    vertexShader: `varying vec3 p;varying vec3 n;varying vec3 v;
-void main(){p=position;vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`,
-    fragmentShader: `uniform vec3 c;uniform float f;varying vec3 p;varying vec3 n;varying vec3 v;
-void main(){float h=1.+p.y/4.6;float b=pow(abs(dot(n,v)),2.2);gl_FragColor=vec4(c,h*h*b*.2*f);}`,
-  });
-}
-
-function texteMural(texte: string, police: string) {
-  const c = document.createElement("canvas");
-  c.width = 1536;
-  c.height = 384;
-  const x = c.getContext("2d")!;
-  x.fillStyle = "#fff";
-  x.textAlign = "center";
-  x.textBaseline = "middle";
-  let taille = 350;
-  do {
-    x.font = `500 ${taille}px ${police}`;
-    taille -= 10;
-  } while (x.measureText(texte).width > 1490);
-  x.fillText(texte, 768, 204);
-  const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4;
-  return t;
 }
 
 // Un souvenir effacé : l'image réduite puis agrandie, presque sans couleur.
@@ -127,123 +58,130 @@ function effacer(image: CanvasImageSource, ratio: number) {
   return t;
 }
 
-export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surArret }: Options): Promise<Couloir> {
+export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surArret }: Options): Promise<Couloir> {
   const police = getComputedStyle(document.body).fontFamily;
   await document.fonts.load(`500 200px ${police}`).catch(() => undefined);
 
-  const N = liste.length;
+  const DER = etapes.length - 1; // la dernière étape : la sortie
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const petit = matchMedia(PETIT);
   // Lève une erreur si l'appareil ne sait pas faire de 3D.
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   const toile = renderer.domElement;
   toile.setAttribute("aria-hidden", "true");
   zone.append(toile);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#020202");
-  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 90);
   const arreter = new AbortController();
   const { signal } = arreter;
 
-  const longueur = N * PAS + 22;
-  const sol = new THREE.Mesh(
-    new THREE.PlaneGeometry(8, longueur),
-    new THREE.MeshBasicMaterial({ color: "#050505", transparent: true, opacity: 0.84 }),
-  );
-  sol.rotation.x = -Math.PI / 2;
-  sol.position.set(0, 0, -(N * PAS) / 2 + 2);
-  sol.renderOrder = 1;
-  scene.add(sol);
-
-  const geoMur = new THREE.PlaneGeometry(PAS, 6);
-  const geoFlaque = new THREE.PlaneGeometry(5, 5);
-  const geoFaisceau = new THREE.ConeGeometry(1.75, 4.6, 40, 1, true);
-  geoFaisceau.translate(0, -2.3, 0);
   const chargeur = new THREE.TextureLoader();
+  const salles = lieux.map((l, k) => {
+    const suite = lieux[k + 1];
+    const b = batir({
+      id: l.id,
+      nom: l.mur,
+      z: k ? -LONG_HALL - (k - 1) * LONG : 0,
+      couleur: l.lumiere,
+      suivante: suite ? `Vers ${suite.nom}` : "Sortie",
+      couleurSuivante: suite?.lumiere ?? "#fff3dc",
+      titre: l.titre,
+      texte: l.texte,
+      police,
+      derniere: !suite,
+    });
+    scene.add(b.reflet, b.hors, b.groupe);
+    return b;
+  });
+  const bout = LONG_HALL + (lieux.length - 1) * LONG;
 
-  const textes = new Map<string, THREE.Texture>();
-  const texteDe = (mot: string) => {
-    const t = textes.get(mot) ?? texteMural(mot, police);
-    textes.set(mot, t);
-    return t;
-  };
-
-  let reveil = 0;
-  const pieces = liste.map(({ oeuvre, lumiere: couleur, mot }, i) => {
-    const s = i % 2 ? 1 : -1;
-    const z = -i * PAS - 3;
-    const g = new THREE.Group();
-    g.position.set(s * 3.94, 1.95, z);
-    g.rotation.y = (-s * Math.PI) / 2;
-    scene.add(g);
-
-    const mur = new THREE.Mesh(geoMur, murEclaire(couleur, texteDe(mot)));
-    mur.position.set(s * 4, 3, z);
-    mur.rotation.y = g.rotation.y;
-    scene.add(mur);
-
-    const flaque = new THREE.Mesh(geoFlaque, lumiere(couleur, null));
-    flaque.rotation.x = -Math.PI / 2;
-    flaque.position.set(s * 2.7, 0.01, z);
-    flaque.renderOrder = 2;
-    scene.add(flaque);
-
-    const cone = new THREE.Mesh(geoFaisceau, faisceau(couleur));
-    cone.position.set(s * 1.7, 5.8, z);
-    cone.quaternion.setFromUnitVectors(V(0, -1, 0), V(s * 2.3, -3.95, 0).normalize());
-    scene.add(cone);
-
-    const net = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
-    const flou = new THREE.MeshBasicMaterial();
-    const reflet = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-    chargeur
-      .loadAsync(oeuvre.image)
-      .then((t) => {
-        if (signal.aborted) return t.dispose();
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        const ratio = t.image.width / t.image.height;
-        const l = Math.min(2.15 * ratio, 3.3);
-        const h = l / ratio;
-        net.map = reflet.map = t;
-        flou.map = effacer(t.image, ratio);
-        const geo = new THREE.PlaneGeometry(l, h);
-        const cadre = new THREE.Mesh(
-          new THREE.BoxGeometry(l + 0.1, h + 0.1, 0.1),
-          new THREE.MeshBasicMaterial({ color: "#040404" }),
-        );
-        const pFlou = new THREE.Mesh(geo, flou);
-        pFlou.position.z = 0.055;
-        const pNet = new THREE.Mesh(geo, net);
-        pNet.position.z = 0.06;
-        g.add(cadre, pFlou, pNet);
-        const r = new THREE.Mesh(geo, reflet);
-        r.scale.y = -1;
-        r.position.set(g.position.x, -1.95, z);
-        r.rotation.copy(g.rotation);
-        scene.add(r);
-        reveil = performance.now();
-      })
-      .catch(() => undefined);
-
-    const sauve = sauves.includes(oeuvre.id) ? 1 : 0;
-    return { id: oeuvre.id, s, z, mur, flaque, cone, net, flou, reflet, sauve, cible: sauve, lum: 0, eclat: 0 };
+  // Dans quelle salle se trouve chaque étape.
+  const salleDe = etapes.map((e) => {
+    const id = e.type === "salle" ? e.salle : e.type === "oeuvre" ? e.oeuvre.salle : null;
+    return id ? lieux.findIndex((l) => l.id === id) : e.type === "fin" ? lieux.length - 1 : 0;
   });
 
-  const nb = 80 * N;
+  let reveil = 0;
+  const pieces = etapes.flatMap((e, i) => {
+    if (e.type !== "oeuvre") return [];
+    const salle = salles[salleDe[i]];
+    const rang = i - salleDe.indexOf(salleDe[i]) - 1;
+    const place = PLACES[rang % PLACES.length];
+    const sauve = sauves.includes(e.oeuvre.id) ? 1 : 0;
+    return [
+      {
+        id: e.oeuvre.id,
+        image: e.oeuvre.image,
+        i,
+        salle,
+        rang: rang % PLACES.length,
+        place,
+        monde: place.p.clone().setZ(place.p.z + salle.z),
+        net: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }),
+        flou: new THREE.MeshBasicMaterial(),
+        sauve,
+        cible: sauve,
+        lum: 0,
+        eclat: 0,
+      },
+    ];
+  });
+  const parEtape = new Map(pieces.map((p) => [p.i, p]));
+
+  // Les images d'une salle se chargent seulement quand on s'en approche.
+  function charger(salle: (typeof salles)[number]) {
+    if (salle.images) return;
+    salle.images = true;
+    for (const p of pieces) {
+      if (p.salle !== salle) continue;
+      chargeur
+        .loadAsync(p.image)
+        .then((t) => {
+          if (signal.aborted) return t.dispose();
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 4;
+          const ratio = t.image.width / t.image.height;
+          const l = Math.min(2.35 * ratio, 3.6);
+          const h = l / ratio;
+          p.net.map = t;
+          p.flou.map = effacer(t.image, ratio);
+          const g = new THREE.Group();
+          g.position.copy(p.place.p);
+          g.rotation.y = Math.atan2(p.place.n.x, p.place.n.z);
+          const pose = (geo: THREE.BufferGeometry, m: THREE.Material, z: number) => {
+            const o = new THREE.Mesh(geo, m);
+            o.position.z = z;
+            g.add(o);
+          };
+          pose(new THREE.BoxGeometry(l + 0.26, h + 0.26, 0.08), salle.pal(TEINTES.or, { brillance: 0.5 }), 0);
+          pose(new THREE.BoxGeometry(l + 0.1, h + 0.1, 0.1), salle.pal("#0a0908"), 0.01);
+          const geo = new THREE.PlaneGeometry(l, h);
+          pose(geo, p.flou, 0.066);
+          pose(geo, p.net, 0.07);
+          salle.groupe.add(g);
+          salle.reflet.add(g.clone());
+          reveil = performance.now();
+        })
+        .catch(() => undefined);
+    }
+  }
+
+  const nb = 900;
   const pos = new Float32Array(nb * 3);
   for (let i = 0; i < nb; i++) {
-    pos[i * 3] = (Math.random() - 0.5) * 7.4;
-    pos[i * 3 + 1] = Math.random() * 5;
-    pos[i * 3 + 2] = 6 - Math.random() * (N * PAS + 8);
+    pos[i * 3] = (Math.random() - 0.5) * (LARGE - 1);
+    pos[i * 3 + 1] = Math.random() * HAUT;
+    pos[i * 3 + 2] = -Math.random() * bout;
   }
   const geoPoussiere = new THREE.BufferGeometry();
   geoPoussiere.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const poussiere = new THREE.Points(
     geoPoussiere,
-    new THREE.PointsMaterial({ color: "#ffe9c9", size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.3, depthWrite: false }),
+    new THREE.PointsMaterial({ color: "#ffe9c9", size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.22, depthWrite: false }),
   );
+  poussiere.renderOrder = 5;
   scene.add(poussiere);
 
   // Deux poses réutilisées à chaque image, pour ne pas créer de vecteurs 60 fois par seconde.
@@ -251,25 +189,36 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
   const poseB = { p: V(0, 0, 0), d: V(0, 0, 0) };
   function pose(i: number, sortie: { p: THREE.Vector3; d: THREE.Vector3 }) {
     const { p, d } = sortie;
-    if (i <= 0) {
-      p.set(0, 1.75, 5.5);
-      d.set(petit.matches ? 0 : -0.48, 0.06, -1).normalize();
-    } else if (i > N) {
-      p.set(0.4, 1.75, -N * PAS - 1);
-      d.set(petit.matches ? 0 : 0.36, 0.06, 1).normalize();
+    const etroit = petit.matches;
+    const e = etapes[Math.min(i, DER)];
+    const piece = parEtape.get(i);
+    if (piece) {
+      const { monde, place } = piece;
+      const { n } = place;
+      p.copy(monde).addScaledVector(n, etroit ? 6.2 : 5.5).setY(1.75);
+      // Le tableau est décalé d'un côté, pour laisser la place au texte.
+      const k = etroit ? 0 : place.cote === "droite" ? 1.85 : -1.85;
+      d.set(monde.x + n.z * k, etroit ? 1 : 1.8, monde.z - n.x * k).sub(p).normalize();
+    } else if (e.type === "hall") {
+      p.set(0, 1.75, -0.7);
+      d.set(etroit ? 0.06 : -0.1, 0.05, -1).normalize();
+    } else if (e.type === "pupitre") {
+      p.set(etroit ? 1.5 : 1, 1.72, -2.5);
+      d.set(etroit ? 1.5 : 0.95, etroit ? 0.72 : 1.1, -4.2).sub(p).normalize();
+    } else if (e.type === "salle") {
+      p.set(etroit ? 0.4 : 0.15, 1.75, salles[salleDe[i]].z - 0.2);
+      d.set(etroit ? 0 : -0.06, etroit ? -0.02 : 0.05, -1).normalize();
     } else {
-      const { s, z } = pieces[i - 1];
-      const etroit = petit.matches;
-      p.set(s * (etroit ? -1.9 : -1.2), 1.75, z);
-      d.set(s * 4, etroit ? 0.82 : 2.22, z - (etroit ? 0 : 1.5)).sub(p).normalize();
+      p.set(3.4, 1.75, -bout + 1.9);
+      d.set(etroit ? -0.6 : -0.42, 0.05, 1).normalize();
     }
     return sortie;
   }
 
-  const borne = (i: number) => Math.min(N + 1, Math.max(0, i));
+  const borne = (i: number) => Math.min(DER, Math.max(0, i));
   const course = () => document.documentElement.scrollHeight - innerHeight;
   const aller = (i: number, vite = false) =>
-    scrollTo({ top: (borne(i) / (N + 1)) * course(), behavior: calme || vite ? "instant" : "smooth" });
+    scrollTo({ top: (borne(i) / DER) * course(), behavior: calme || vite ? "instant" : "smooth" });
 
   let qualite = 1.5;
   let lent = 0;
@@ -291,7 +240,7 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
 
   const lire = () => {
     const max = course();
-    cible = max > 0 ? borne((scrollY / max) * (N + 1)) : 0;
+    cible = max > 0 ? borne((scrollY / max) * DER) : 0;
   };
   const arret = () => Math.round(cible);
 
@@ -301,9 +250,8 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     renderer.setPixelRatio(Math.min(devicePixelRatio, qualite));
     renderer.setSize(l, h, false);
     camera.aspect = l / h;
-    camera.fov = camera.aspect < 0.95 ? 66 : 52;
+    camera.fov = camera.aspect < 0.95 ? 68 : 54;
     camera.updateProjectionMatrix();
-    for (const p of pieces) p.mur.material.uniforms.k0.value = petit.matches ? 0.7 : 1;
     reveil = performance.now();
   }
 
@@ -368,7 +316,7 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     sx += (mx - sx) * (1 - Math.exp(-dt * 3));
     sy += (my - sy) * (1 - Math.exp(-dt * 3));
 
-    const i = Math.min(N, Math.floor(t));
+    const i = Math.min(DER - 1, Math.floor(t));
     const u = t - i;
     const e = u * u * u * (u * (6 * u - 15) + 10);
     const A = pose(i, poseA);
@@ -376,7 +324,7 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     const marche = Math.sin(Math.PI * e);
     camera.position.lerpVectors(A.p, B.p, e);
     if (!calme) camera.position.y += Math.sin(temps * 5.2) * 0.018 * marche * Math.min(1, Math.abs(cible - t) * 3);
-    regard.copy(A.d).lerp(B.d, e).add(avance.set(0, 0, (i === N ? 0.6 : -1.5) * marche)).normalize();
+    regard.copy(A.d).lerp(B.d, e).add(avance.set(i === DER - 1 ? -0.9 * marche : 0, 0, (i === DER - 1 ? 0 : -1.4) * marche)).normalize();
     if (!calme) {
       regard.addScaledVector(cote.set(-regard.z, 0, regard.x), sx * 0.12);
       regard.y -= sy * 0.08;
@@ -384,27 +332,47 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     camera.lookAt(camera.position.x + regard.x, camera.position.y + regard.y, camera.position.z + regard.z);
 
     let anime = false;
-    pieces.forEach((p, k) => {
-      let but = Math.max(1 - doux(0.28, 0.95, Math.abs(t - k - 1)), t < k + 1 ? 0.9 - 0.5 * doux(0.2, 1, t) : 0.4);
-      if (t > N) but += ((p.cible ? 1 : 0.1) - but) * doux(0.3, 1, t - N);
-      if (!calme && age < 3.4) {
-        const x = age - 0.4 - Math.min(k, 6) * 0.32;
-        but = x < 0 ? 0 : x < 0.12 ? 1 : x < 0.2 ? 0.05 : x < 0.5 ? 0.9 : but;
+    const ici = salleDe[i] + (salleDe[Math.min(i + 1, DER)] - salleDe[i]) * e;
+    const fin = doux(DER - 0.8, DER, t);
+    const vise = salleDe[arret()];
+    salles.forEach((b, k) => {
+      const ecart = Math.abs(ici - k);
+      const vu = ecart < 2.2 || t > DER - 1.2;
+      b.groupe.visible = b.reflet.visible = b.hors.visible = vu;
+      if (Math.abs(vise - k) < 1.1) charger(b);
+      const siennes = pieces.filter((p) => p.salle === b);
+      const gagnes = siennes.length ? siennes.reduce((x, p) => x + p.sauve, 0) / siennes.length : 0.5;
+      let but = 1 - 0.78 * doux(0.35, 1, ecart) - 0.22 * doux(1, 2.2, ecart);
+      but += (0.3 + 0.7 * gagnes - but) * fin;
+      // À l'entrée, les lampes s'allument une par une.
+      if (!calme && age < 2.6 && k < 2) {
+        const x = age - 0.35 - k * 0.7;
+        but = x < 0 ? 0 : x < 0.12 ? 1 : x < 0.2 ? 0.1 : but;
       }
-      p.lum += (but - p.lum) * (1 - Math.exp(-dt * (age < 3.4 ? 22 : 5)));
+      if (Math.abs(but - b.lum) > 0.004) anime = true;
+      b.lum += (but - b.lum) * (1 - Math.exp(-dt * (age < 2.6 ? 18 : 3.4)));
+      b.ec.a.value = b.lum * b.ambiance * (0.2 + 0.16 * gagnes);
+      if (b.id === "hall") for (let j = 0; j < 4; j++) b.ec.sf.value[j] = b.lum * 1.5;
+      else b.ec.sf.value[3] = b.lum * 1.9;
+      b.ec.sf.value[4] = b.lum * 1.1;
+      for (const x of b.textes) x.opacity = 0.15 + 0.75 * b.lum;
+      if (vu && !calme) for (const m of b.mouvements) for (const o of m.objets) m.f(o, temps);
+    });
+    for (const p of pieces) {
+      const d = Math.abs(t - p.i);
+      let but = p.salle.lum * Math.max(1 - doux(0.3, 1, d), 0.5);
+      but += ((p.cible ? 0.9 : 0.15) - but) * fin;
+      p.lum += (but - p.lum) * (1 - Math.exp(-dt * 5));
       p.sauve += (p.cible - p.sauve) * (calme ? 1 : 1 - Math.exp(-dt * 1.7));
       p.eclat *= Math.exp(-dt * 1.3);
       if (p.eclat > 0.01 || Math.abs(p.cible - p.sauve) > 0.005 || Math.abs(but - p.lum) > 0.01) anime = true;
-      const l = p.lum * (0.75 + 0.25 * p.sauve) + p.eclat * 0.6;
-      p.mur.material.uniforms.f.value = l;
-      p.flaque.material.uniforms.f.value = l;
-      p.cone.material.uniforms.f.value = l;
+      p.salle.ec.sf.value[p.rang] = (p.lum * (0.75 + 0.25 * p.sauve) + p.eclat * 0.6) * 2.1;
       p.net.opacity = p.sauve;
-      const b = 0.015 + p.lum * (0.7 + 0.4 * p.sauve) + p.eclat * 0.25;
-      p.net.color.setScalar(b);
-      p.flou.color.setScalar(b);
-      p.reflet.color.setScalar(b * 0.75 * (0.25 + 0.75 * p.sauve));
-    });
+      const l = 0.02 + p.lum * (0.72 + 0.35 * p.sauve) + p.eclat * 0.25;
+      p.net.color.setScalar(l);
+      p.flou.color.setScalar(l);
+    }
+    for (const b of salles) for (const x of b.cones) x.mat.uniforms.f.value = b.ec.sf.value[x.spot] * 0.5;
 
     const proche = Math.round(t);
     if (proche !== affiche) {
@@ -413,9 +381,9 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
     }
     zone.parentElement?.style.setProperty("--vu", (1 - doux(0.12, 0.34, Math.abs(t - proche))).toFixed(3));
 
-    // Au repos, on dessine seulement 15 images par seconde (la poussière), ou aucune en mode calme.
+    // Au repos, on dessine 30 images par seconde (les objets bougent doucement), ou aucune en mode calme.
     if (anime || age < 5 || Math.abs(cible - t) > 0.0008 || Math.abs(mx - sx) + Math.abs(my - sy) > 0.004) reveil = ms;
-    if (ms - reveil < 600 || (!calme && ms - dernier > 66)) {
+    if (ms - reveil < 600 || (!calme && ms - dernier > 30)) {
       if (!calme) {
         poussiere.position.y = Math.sin(temps * 0.12) * 0.25;
         poussiere.position.x = Math.sin(temps * 0.09) * 0.2;
@@ -426,6 +394,7 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
   }
 
   taille();
+  for (const k of [salleDe[cible], salleDe[cible] + 1]) if (salles[k]) charger(salles[k]);
   if (depart > 0) aller(depart, true);
   else lire();
   boucle = requestAnimationFrame(image);
@@ -443,11 +412,11 @@ export async function ouvrirCouloir({ zone, pieces: liste, sauves, depart, surAr
       arreter.abort();
       cancelAnimationFrame(boucle);
       scene.traverse((o) => {
-        if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
+        if (!(o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments)) return;
         o.geometry.dispose();
-        const m = o.material as THREE.Material & { map?: THREE.Texture | null; uniforms?: { m?: { value: THREE.Texture | null } } };
+        const m = o.material as THREE.Material & { map?: THREE.Texture | null; uniforms?: { t?: { value: THREE.Texture | null } } };
         m.map?.dispose();
-        m.uniforms?.m?.value?.dispose();
+        m.uniforms?.t?.value?.dispose();
         m.dispose();
       });
       renderer.dispose();
