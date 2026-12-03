@@ -451,6 +451,8 @@ section.salle h2 {
     align-items: flex-start;
     gap: 2px;
     padding: 12px 5vw 24px;
+    /* Plein derrière toutes les lignes du menu, fondu seulement en dessous. */
+    background: linear-gradient(#020202 calc(100% - 24px), #02020200);
   }
 
   .entete nav {
