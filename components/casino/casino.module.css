@@ -1,0 +1,682 @@
+/* Table de jeu « Vrai ou bluff ? » : tapis vert, or et cartes. */
+
+.table {
+  --tapis: #0b5d3b;
+  --tapis-fonce: #063d26;
+  --or: #f2c14e;
+  --or-fonce: #b8862b;
+  --carte: #fffaf0;
+  --encre: #1b1b1b;
+  --rouge: #b3122e;
+  --vert-ok: #b8f5c9;
+  --texte: #f6f2e8;
+  --focus: #ffe58a;
+
+  color: var(--texte);
+  background:
+    radial-gradient(ellipse at 50% 0%, #138a59 0%, var(--tapis) 45%, var(--tapis-fonce) 100%);
+  border: 6px solid #5a3418;
+  border-radius: 28px;
+  box-shadow: inset 0 0 60px rgb(0 0 0 / 0.45);
+  padding: clamp(1rem, 3vw, 2rem);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.vegas {
+  --tapis: #2a0638;
+  --tapis-fonce: #12001c;
+  --or: #ff4fd8;
+  --or-fonce: #00e5ff;
+  border-color: #00e5ff;
+  box-shadow:
+    0 0 24px #ff4fd8,
+    inset 0 0 60px rgb(0 0 0 / 0.6);
+}
+
+.table :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.titre {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--or);
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+}
+
+.sousTitre {
+  margin: 0.25rem 0 1rem;
+  opacity: 0.9;
+}
+
+/* ---------- Bandeau ---------- */
+
+.bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.groupe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  font-weight: 600;
+}
+
+/* ---------- Jetons ---------- */
+
+.jeton {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--rouge) 0 30deg, #fff 30deg 45deg);
+  box-shadow: 0 2px 0 #5c0a18;
+  flex-shrink: 0;
+}
+
+.jeton::after {
+  content: "";
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--rouge);
+  border: 2px dashed #fff;
+}
+
+.logo {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tourne {
+  animation: tourne 0.8s ease-out;
+}
+
+@keyframes tourne {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+/* ---------- Boutons ---------- */
+
+.bouton {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 2px solid var(--or);
+  background: rgb(0 0 0 / 0.3);
+  color: var(--texte);
+  padding: 0.55rem 1rem;
+  min-height: 44px;
+}
+
+.bouton:hover:not(:disabled) {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boutonOr {
+  composes: bouton;
+  background: var(--or);
+  color: var(--encre);
+}
+
+.boutonOr:hover:not(:disabled) {
+  background: #ffd877;
+}
+
+.boutonVrai {
+  composes: bouton;
+  background: #1f7a3f;
+  border-color: var(--vert-ok);
+  font-size: 1.1rem;
+  flex: 1;
+}
+
+.boutonBluff {
+  composes: bouton;
+  background: var(--rouge);
+  border-color: #ffb3c0;
+  font-size: 1.1rem;
+  flex: 1;
+}
+
+.touche {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  font-size: 0.75em;
+  opacity: 0.85;
+}
+
+/* ---------- Mise en page ---------- */
+
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 800px) {
+  .grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panneau {
+  background: rgb(0 0 0 / 0.25);
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 16px;
+  padding: 1rem;
+}
+
+.panneau h2,
+.panneau h3 {
+  margin-top: 0;
+  font-family: Georgia, serif;
+  color: var(--or);
+  font-size: 1.15rem;
+}
+
+/* ---------- Croupier ---------- */
+
+.croupier {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 64px;
+  height: 90px;
+  background: var(--carte);
+  color: var(--encre);
+  border-radius: 8px;
+  border: 2px solid var(--or);
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  position: relative;
+}
+
+.avatar small {
+  position: absolute;
+  font-size: 0.8rem;
+  top: 4px;
+  left: 6px;
+}
+
+.bulle {
+  background: var(--carte);
+  color: var(--encre);
+  border-radius: 14px;
+  padding: 0.7rem 1rem;
+  position: relative;
+  flex: 1;
+  min-height: 3rem;
+}
+
+.bulle::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 18px;
+  border: 10px solid transparent;
+  border-right-color: var(--carte);
+  border-left: 0;
+}
+
+.bulle strong {
+  display: block;
+  color: var(--rouge);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Carte ---------- */
+
+.scene {
+  perspective: 1200px;
+  margin-bottom: 1rem;
+}
+
+.carte {
+  display: grid;
+  min-height: 260px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.retournee {
+  transform: rotateY(180deg);
+}
+
+.face,
+.dos {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 1.25rem 1.5rem;
+  background: var(--carte);
+  color: var(--encre);
+  box-shadow: 0 10px 25px rgb(0 0 0 / 0.4);
+  border: 3px solid var(--or);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dos {
+  transform: rotateY(180deg);
+}
+
+.dosVide {
+  background:
+    repeating-linear-gradient(45deg, var(--rouge) 0 10px, #8f0e25 10px 20px);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: Georgia, serif;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.legendaire {
+  border-color: #d4a017;
+  box-shadow:
+    0 0 0 3px #fff3c4,
+    0 0 30px #f2c14e;
+}
+
+.rare {
+  border-color: #6f8cff;
+}
+
+.enteteCarte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.etiquette {
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  background: #eee4cc;
+  border: 1px solid #c9b78a;
+  font-weight: 600;
+}
+
+.etiquetteIA {
+  composes: etiquette;
+  background: #e3dbff;
+  border-color: #7d68d8;
+}
+
+.affirmation {
+  font-family: Georgia, serif;
+  font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+  line-height: 1.4;
+  margin: auto 0;
+}
+
+.verdictGagne {
+  color: #0f6a2f;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.verdictPerdu {
+  color: var(--rouge);
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+/* ---------- Mise ---------- */
+
+.cotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.cote {
+  background: rgb(0 0 0 / 0.3);
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+}
+
+.cote span {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.cote b {
+  font-size: 1.35rem;
+  color: var(--or);
+}
+
+.mises {
+  border: none;
+  padding: 0;
+  margin: 0 0 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.mises legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.mise {
+  position: relative;
+}
+
+.mise input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.mise label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.mise input:checked + label {
+  border-color: var(--or);
+  background: rgb(242 193 78 / 0.2);
+}
+
+.mise input:focus-visible + label {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mise input:disabled + label {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* ---------- Listes ---------- */
+
+.listeOeuvres {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.listeOeuvres button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 1rem;
+  margin: 0;
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.note {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.lien {
+  color: var(--or);
+}
+
+/* ---------- Fiche d'œuvre ---------- */
+
+.fiche {
+  max-width: min(640px, 92vw);
+  border: 4px solid #b8862b;
+  border-radius: 18px;
+  padding: 0;
+  background: #fffaf0;
+  color: #1b1b1b;
+}
+
+.fiche::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.ficheContenu {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.ficheContenu h2 {
+  font-family: Georgia, serif;
+  margin: 0 0 0.25rem;
+}
+
+.ficheImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #222;
+}
+
+.ficheImage img {
+  object-fit: cover;
+}
+
+.ficheActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.fiche .bouton {
+  color: #1b1b1b;
+  background: #fff;
+  border-color: #b8862b;
+}
+
+.fiche .boutonOr {
+  background: #f2c14e;
+  border-color: #b8862b;
+}
+
+.fiche :focus-visible {
+  outline: 3px solid #1a4fd6;
+  outline-offset: 3px;
+}
+
+/* ---------- Jackpot ---------- */
+
+.jackpot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.7);
+  z-index: 50;
+}
+
+.jackpotBoite {
+  text-align: center;
+  background: radial-gradient(circle, #fff3c4, #f2c14e);
+  color: #3b2300;
+  border-radius: 24px;
+  padding: 2rem 2.5rem;
+  border: 6px solid #b8862b;
+  max-width: 90vw;
+  animation: rebond 0.6s ease-out;
+}
+
+.jackpotBoite p:first-child {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  font-family: Georgia, serif;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.1em;
+}
+
+.pluie {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 51;
+}
+
+.pluie span {
+  position: absolute;
+  top: -3rem;
+  font-size: 2rem;
+  animation: chute 2.4s linear forwards;
+}
+
+@keyframes chute {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+
+@keyframes rebond {
+  from {
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.visuellementCache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Roulette 404 ---------- */
+
+.roulette {
+  width: min(320px, 80vw);
+  aspect-ratio: 1;
+  margin: 1.5rem auto;
+  position: relative;
+}
+
+.roue {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 10px solid #5a3418;
+  transition: transform 4s cubic-bezier(0.15, 0.85, 0.25, 1);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.5);
+}
+
+.fleche {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 14px solid transparent;
+  border-top: 26px solid var(--or);
+  z-index: 2;
+}
+
+.centre {
+  text-align: center;
+}
+
+.centre > p {
+  max-width: none;
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte,
+  .roue {
+    transition: none;
+  }
+  .tourne,
+  .jackpotBoite,
+  .pluie span {
+    animation: none;
+  }
+  .pluie {
+    display: none;
+  }
+}
+
+.dos .bouton {
+  color: var(--encre);
+  background: #fff;
+  border-color: var(--or-fonce);
+}
