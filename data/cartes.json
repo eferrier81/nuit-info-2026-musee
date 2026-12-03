@@ -1,0 +1,142 @@
+[
+  {
+    "id": "carte-1",
+    "oeuvreId": "image-trou-noir",
+    "affirmation": "La première image d'un trou noir, dévoilée en 2019, montre celui qui se trouve au cœur de la galaxie Messier 87.",
+    "vrai": true,
+    "explication": "C'est vrai : l'image publiée le 10 avril 2019 montre le trou noir de la galaxie Messier 87. La source de l'ESO le confirme.",
+    "indice": "La galaxie porte un nom de catalogue, pas un nom poétique.",
+    "niveau": "debutant",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-2",
+    "oeuvreId": "image-trou-noir",
+    "affirmation": "La première image d'un trou noir a été prise par un seul télescope spatial : Hubble.",
+    "vrai": false,
+    "explication": "C'est un bluff : il a fallu réunir huit radiotélescopes répartis sur la Terre. Méfie-toi des mots « un seul » : les grandes réussites sont souvent collectives.",
+    "indice": "Seul, aucun télescope n'était assez grand.",
+    "niveau": "debutant",
+    "technique": "absolu"
+  },
+  {
+    "id": "carte-3",
+    "oeuvreId": "image-trou-noir",
+    "affirmation": "Le trou noir photographié en 2019 se trouve à environ 55 millions d'années-lumière de nous.",
+    "vrai": true,
+    "explication": "C'est vrai : Messier 87 est à environ 55 millions d'années-lumière. Ce chiffre énorme est pourtant exact.",
+    "indice": "Un chiffre énorme n'est pas forcément un bluff.",
+    "niveau": "intermediaire",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-4",
+    "oeuvreId": "image-trou-noir",
+    "affirmation": "Pour photographier le trou noir, une équipe d'une vingtaine de scientifiques a suffi.",
+    "vrai": false,
+    "explication": "C'est un bluff : plus de 200 scientifiques ont travaillé ensemble. Le Croupier a divisé le chiffre par dix pour le rendre crédible.",
+    "indice": "Huit télescopes sur plusieurs continents : il faut beaucoup de monde.",
+    "niveau": "expert",
+    "technique": "chiffre-modifie"
+  },
+  {
+    "id": "carte-5",
+    "oeuvreId": "accord-de-paris",
+    "affirmation": "L'Accord de Paris vise à garder la hausse des températures bien en dessous de 2 °C, et si possible à 1,5 °C.",
+    "vrai": true,
+    "explication": "C'est vrai : ce sont les deux objectifs de l'Accord de Paris, selon l'ONU Climat.",
+    "indice": "Deux chiffres, un objectif et un espoir.",
+    "niveau": "debutant",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-6",
+    "oeuvreId": "accord-de-paris",
+    "affirmation": "L'Accord de Paris a été adopté par seulement 12 pays européens.",
+    "vrai": false,
+    "explication": "C'est un bluff : 196 Parties l'ont adopté, venues du monde entier. Le mot « seulement » est souvent le signe d'un piège.",
+    "indice": "Le climat ne s'arrête pas aux frontières de l'Europe.",
+    "niveau": "debutant",
+    "technique": "absolu"
+  },
+  {
+    "id": "carte-7",
+    "oeuvreId": "accord-de-paris",
+    "affirmation": "L'Accord de Paris a été adopté le 12 décembre 2015, lors de la COP21.",
+    "vrai": true,
+    "explication": "C'est vrai : il a été adopté le 12 décembre 2015, à Paris, pendant la COP21.",
+    "indice": "Le nom de l'accord donne la ville, la COP donne l'année.",
+    "niveau": "intermediaire",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-8",
+    "oeuvreId": "accord-de-paris",
+    "affirmation": "L'Accord de Paris a été adopté en 2012, trois ans avant la COP21.",
+    "vrai": false,
+    "explication": "C'est un bluff : la date a été décalée. L'accord date de décembre 2015, pendant la COP21 elle-même.",
+    "indice": "Un accord porte le nom de la conférence où il naît.",
+    "niveau": "expert",
+    "technique": "date-decalee"
+  },
+  {
+    "id": "carte-9",
+    "oeuvreId": "peau-imprimee",
+    "affirmation": "Depuis 2020, les hôpitaux impriment de la peau en une nuit pour tous les grands brûlés.",
+    "vrai": false,
+    "explication": "C'est un bluff : « La peau imprimée en une nuit » est une œuvre imaginée par le musée, datée de 2038. Une œuvre imaginée n'a pas de source.",
+    "indice": "Regarde l'année de l'œuvre dans le musée.",
+    "niveau": "debutant",
+    "technique": "imagine-pour-reel"
+  },
+  {
+    "id": "carte-10",
+    "oeuvreId": "batterie-algues",
+    "affirmation": "La batterie en algues est déjà vendue en magasin et remplace les batteries au lithium.",
+    "vrai": false,
+    "explication": "C'est un bluff : la batterie en algues est une œuvre imaginée, datée de 2031. Le musée l'annonce comme imaginée et n'a aucune source pour elle.",
+    "indice": "Une œuvre sans source est souvent une œuvre imaginée.",
+    "niveau": "intermediaire",
+    "technique": "imagine-pour-reel"
+  },
+  {
+    "id": "carte-11",
+    "oeuvreId": "traducteur-gestes",
+    "affirmation": "Les lunettes qui traduisent la langue des signes ont été vendues à des millions d'exemplaires en 2024.",
+    "vrai": false,
+    "explication": "C'est un bluff : le traducteur de gestes est une œuvre imaginée, datée de 2034. Dans le musée, son collectif refuse même de la vendre.",
+    "indice": "Relis comment le collectif partage son idée.",
+    "niveau": "expert",
+    "technique": "imagine-pour-reel"
+  },
+  {
+    "id": "carte-12",
+    "oeuvreId": "peau-imprimee",
+    "affirmation": "Le musée imagine qu'en 2038, un hôpital imprime de la peau à partir de quelques cellules du patient.",
+    "vrai": true,
+    "explication": "C'est vrai : le musée imagine bien ce souvenir du futur. La carte dit clairement qu'il est imaginé, donc elle ne trompe personne.",
+    "indice": "Regarde si la carte parle d'un fait ou d'un futur imaginé.",
+    "niveau": "intermediaire",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-13",
+    "oeuvreId": "batterie-algues",
+    "affirmation": "Dans le futur imaginé par le musée, la batterie en algues naît d'un bocal oublié près d'un vieux circuit.",
+    "vrai": true,
+    "explication": "C'est vrai : dans ce souvenir imaginé, deux étudiantes oublient un bocal d'algues, et la lampe brille encore le lendemain.",
+    "indice": "Beaucoup de découvertes commencent par un oubli.",
+    "niveau": "expert",
+    "technique": "aucune"
+  },
+  {
+    "id": "carte-14",
+    "oeuvreId": "traducteur-gestes",
+    "affirmation": "Le musée imagine pour 2034 des lunettes qui traduisent les langues des signes.",
+    "vrai": true,
+    "explication": "C'est vrai : le traducteur de gestes est un souvenir du futur, imaginé pour 2034. La carte ne le présente pas comme déjà réel.",
+    "indice": "Regarde si la carte parle d'un fait ou d'un futur imaginé.",
+    "niveau": "debutant",
+    "technique": "aucune"
+  }
+]

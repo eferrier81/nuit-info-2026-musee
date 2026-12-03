@@ -68,7 +68,7 @@ export default async function Visite({ searchParams }: PageProps<"/visite">) {
       )}
 
       <p>
-        <Link href="/livre-dor">Laisser un mot dans le livre d&apos;or</Link>
+        <Link href="/livre-dor">Lire le livre d&apos;or</Link>
       </p>
     </main>
   );

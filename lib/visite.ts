@@ -43,7 +43,7 @@ export function resoudreVisite(ids: string[]) {
 
 export function nettoyerTitre(titre: string | undefined) {
   if (!titre) return undefined;
-  const propre = titre.replace(/[\p{Cc}<>]/gu, "").trim().slice(0, 60);
+  const propre = titre.replace(/[\p{Cc}\p{Cf}<>]/gu, "").trim().slice(0, 60);
   return propre || undefined;
 }
 
