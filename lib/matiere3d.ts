@@ -70,7 +70,7 @@ float joint(float x,float l){float d=min(fract(x),1.-fract(x));return smoothstep
 float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){
 vec3 p=P,n=normalize(N);if(!gl_FrontFacing)n=-n;
-if(p.y<0.){p.y=-p.y;n.y=-n.y;}
+if(p.y<-.004){p.y=-p.y;n.y=-n.y;}
 vec3 k=b;float em=e;
 #ifdef USE_COLOR
 k*=ic;

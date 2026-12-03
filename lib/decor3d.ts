@@ -284,7 +284,7 @@ export function batir(d: Demande): Batie {
   if (d.id === "hall") poser(groupe, boite(PORTE.l, PORTE.h, 0.1), pal(TEINTES.bois, { brillance: 0.3 }), 0, PORTE.h / 2, -0.05);
   if (d.derniere) poser(groupe, boite(PORTE.l, PORTE.h, 0.05), pal("#fff3dc", { lueur: 0.4 }), 0, PORTE.h / 2, -long);
 
-  const sol = poser(hors, new THREE.PlaneGeometry(LARGE, long), pal(style.sol, { motif: style.motifSol, opacite: 0.87, brillance: 0.35 }), 0, 0, -long / 2);
+  const sol = poser(hors, new THREE.PlaneGeometry(LARGE, long), pal(style.sol, { motif: style.motifSol, opacite: 0.78, brillance: 0.35 }), 0, 0, -long / 2);
   sol.rotation.x = -Math.PI / 2;
   sol.renderOrder = 1;
 
