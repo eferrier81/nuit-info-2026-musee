@@ -153,7 +153,7 @@ const NOMBRE = /(?:(?<!\d)\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d)|\d+)(?:,\d+)?/g
 /** Un nombre collé à un mot fait partie d'un nom (« Covid-19 ») : on n'y touche pas. */
 const COLLE_A_UN_MOT = /\p{L}-?$/u;
 const POURCENT = /^[\s\u00a0\u202f]*%/;
-const PREMIER_MOT = /^(?:le|la|les|l'|un|une|en|à|au|aux|du|des|de|dans|sur|pour|avec|depuis|plus|on|si|ses|son|sa)(?:\b|(?<='))/i;
+const PREMIER_MOT = /^(?:le|la|les|l'|un|une|en|à|au|aux|du|des|de|dans|sur|pour|avec|depuis|plus|on|si|ses|son|sa)(?=\s)|^l'/i;
 /** Un fait réel s'est déjà passé : une fausse date dans le futur se verrait tout de suite. */
 const ANNEE_ACTUELLE = 2026;
 const PRONOM_EN_TETE = /^(il|elle|ils|elles|leur|leurs|seuls?|seules?|ce|cette|c'est|de ce)\b/i;

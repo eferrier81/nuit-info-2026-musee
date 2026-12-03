@@ -23,7 +23,7 @@ export default function Accueil() {
             </Link>
             <Link href="/salles">Visiter sans la 3D</Link>
           </p>
-          <Compteur />
+          <Compteur ids={oeuvres.map((o) => o.id)} />
         </div>
         <Link className="vedette" href={`/oeuvres/${vedette.id}`}>
           <Tableau oeuvre={vedette} sizes="(max-width: 820px) 90vw, 560px" decoratif tot />

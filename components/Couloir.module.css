@@ -76,6 +76,11 @@
   line-height: 1.15;
 }
 
+.cartel .nomSalle {
+  font-size: clamp(44px, 5.4vw, 92px);
+  line-height: 0.95;
+}
+
 .cartel p {
   margin-top: 0;
   margin-bottom: 18px;
