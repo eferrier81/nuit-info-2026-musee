@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ChiffreVerifie from "@/components/ChiffreVerifie";
 import Compteur from "@/components/Compteur";
 import Tableau from "@/components/Tableau";
 import { oeuvres } from "@/lib/oeuvres";
@@ -30,7 +31,7 @@ export default function Accueil() {
         </Link>
       </section>
 
-      {/* BGH : le chiffre vérifié se place ici. */}
+      <ChiffreVerifie />
 
       <section aria-labelledby="titre-salles">
         <h2 id="titre-salles">Cinq salles</h2>

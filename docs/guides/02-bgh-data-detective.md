@@ -64,3 +64,25 @@ Un seul chiffre et un seul contrôle suffisent.
 ## C'est fini quand
 
 Quelqu'un hors de l'équipe trouve le doublon et le corrige sans aide.
+
+## Ce qui est fait
+
+| Fichier | Rôle |
+|---|---|
+| `lib/verification.ts` | La règle de calcul, le contrôle (`anomalies`) et la correction (`sansDoublons`) |
+| `lib/decisions.ts` | L'historique des décisions, dans le `localStorage` du navigateur |
+| `components/ChiffreVerifie.tsx` | Le chiffre sur l'accueil, le bouton **Vérifier ce chiffre** et la dernière décision |
+| `app/verification/page.tsx` | La page du contrôle (règle, sources, rejeu, historique) |
+| `components/verification/` | Le rejeu de l'erreur et le tableau de l'historique |
+
+Le chiffre : la somme des impacts des 8 œuvres imaginées, soit **515 millions**. Les 7 œuvres réelles ont un impact `null` : elles ne comptent pas, et ce n'est pas une erreur.
+
+## Pour le jury : où trouver le contrôle et comment le rejouer
+
+1. Sur l'accueil, sous l'ouverture : « Nos œuvres imaginées ont aidé 515 millions de personnes ». Cliquer **Vérifier ce chiffre** (ou **Vérifier** dans le menu).
+2. Parties 1 et 2 : la règle de calcul (`12 + 45 + … = 515`) et le tableau des données sources.
+3. Partie 3 : choisir une œuvre, puis **Rejouer une erreur**. L'œuvre est ajoutée une deuxième fois. Le contrôle détecte le doublon, le surligne et compare : par exemple 527 millions avec l'erreur, 515 millions après correction (12 millions de trop).
+4. Écrire un motif, puis **Accepter la correction** ou **Laisser à vérifier**.
+5. Partie 4 : la décision apparaît dans l'historique avec la date, l'heure, l'avant, l'après, le choix et le motif. La dernière décision s'affiche aussi sur l'accueil.
+
+Trois captures suffisent : le chiffre sur l'accueil, le doublon avec l'avant et l'après, l'historique avec la décision.

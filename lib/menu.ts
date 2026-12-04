@@ -7,4 +7,5 @@ export const menu = [
   { href: "/livre-dor", nom: "Livre d'or" },
   { href: "/capteur", nom: "MémoSocle" },
   { href: "/cartes", nom: "Vrai ou bluff" },
+  { href: "/verification", nom: "Vérifier" },
 ];
