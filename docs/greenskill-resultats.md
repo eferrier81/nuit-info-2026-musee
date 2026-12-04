@@ -86,3 +86,8 @@ Refait avec les défis CGI et Cyberg ajoutés, sur un PC Windows, avec le même 
 | JS de `/salles` | 193,6 Ko | 188,1 Ko | −2,8 % |
 | JS de l'accueil | 193,9 Ko | 188,1 Ko | −3,0 % |
 | HTML d'une visite de 3 œuvres (Cyberg) | 4,3 Ko | 3,3 Ko | −23 % |
+
+## 3. Garder les gains dans le temps
+
+- **Badge éco** (`components/BadgeEco.tsx`) en bas de chaque page : le poids réellement transféré, mesuré par le navigateur du visiteur, et le CO₂ estimé (modèle Sustainable Web Design v3 : 0,81 kWh/Go, 442 g CO₂/kWh). On voit tout de suite qu'une navigation dans le site ne coûte que quelques Ko : seul ce qui change est rechargé.
+- **Budget carbone dans le test GitHub** (`scripts/budget-carbone.mjs`) : après le build, le test mesure 10 pages (HTML + JS + CSS en gzip). Si une page dépasse **230 Ko**, la pull request échoue et invite à passer `/greenskill-analyser` dessus. Mesure de départ : de 188 à 213 Ko par page, environ 0,07 g de CO₂.

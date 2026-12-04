@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import BadgeEco from "@/components/BadgeEco";
 import Menu from "@/components/Menu";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="contenu" tabIndex={-1}>
           {children}
         </div>
+        <BadgeEco />
       </body>
     </html>
   );

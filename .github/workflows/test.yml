@@ -20,3 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Budget carbone (défi Salvia)
+        run: |
+          npx next start -p 3100 &
+          node scripts/budget-carbone.mjs http://localhost:3100

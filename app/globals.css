@@ -643,3 +643,11 @@ tr.concernee td {
     animation: none !important;
   }
 }
+
+.badge-eco {
+  max-width: none;
+  margin: 80px auto 0;
+  padding: 24px 0 32px;
+  border-top: 1px solid #2a2824;
+  text-align: center;
+}
