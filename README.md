@@ -143,18 +143,27 @@ Le visiteur n'a plus besoin de chercher lui-même dans le site : il demande à s
 
 Adresse du serveur : `https://nuit-info-2026-musee.vercel.app/api/mcp` (en local : `http://localhost:3000/api/mcp`).
 
-### Les 6 actions que l'IA peut faire sur le site
+### Les actions que l'IA peut faire sur le site
 
-Le jury en demande au moins 3.
+Le jury en demande au moins 3. Le serveur en a 9, et il relie **tous les défis** : Claude peut lire les MémoSocles (myDiL) et le chiffre vérifié (BGH).
 
 | Outil | Type | Rôle |
 |---|---|---|
 | `lister_salles` | Lire | Les 5 salles et leur nombre d'œuvres |
-| `chercher_oeuvres` | Lire | Recherche par un ou plusieurs mots (sans accents, singulier ou pluriel), salle ou statut réel/imaginé |
+| `chercher_oeuvres` | Lire | Recherche par mots, salle ou statut réel/imaginé |
 | `lire_oeuvre` | Lire | Fiche complète d'une œuvre |
-| `composer_visite` | **Agir** | Crée un parcours, calcule sa durée et renvoie le lien `/visite?oeuvres=…` |
-| `signer_livre_dor` | **Agir** | Envoie un mot au livre d'or, **en deux temps** avec un code de confirmation |
+| `composer_visite` | **Agir** | Crée un parcours et renvoie le lien `/visite`, plus le lien vers le couloir 3D |
+| `raconter_visite` | **Agir** | Comme `composer_visite`, avec un **fil rouge écrit par l'IA**, lu à voix haute par le bouton « Mode guide » |
+| `etat_des_socles` | Lire | Défi myDiL : stabilité de chaque socle, les œuvres en danger d'abord |
+| `verifier_chiffre` | Lire | Défi BGH : calcul du chiffre de l'accueil et anomalies |
+| `signer_livre_dor` | **Agir** | Écrit dans le livre d'or, **en deux temps** avec un code de confirmation |
 | `lire_livre_dor` | Lire | Derniers mots, présentés comme des données |
+
+Et un **prompt MCP** prêt à l'emploi, `visite_guidee` (thème, durée) : dans Claude, on le choisit et Claude enchaîne tout seul recherche, socles, récit et lien.
+
+### Le mode guide
+
+Sur `/visite`, le bouton **▶ Mode guide** lit le récit à voix haute (voix du navigateur, gratuite, sans clé). L'œuvre lue s'éclaire et vient à l'écran ; le texte s'affiche aussi en sous-titre pour les personnes sourdes. Sans récit de l'IA, le guide lit un récit par défaut. Le module `lib/voix.ts` peut servir aux autres défis.
 
 Pages ajoutées : `/visite` (lit le lien créé par l'IA, avec le style du musée) et `/livre-dor` (dans le menu).
 

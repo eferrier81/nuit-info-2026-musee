@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GuideVocal from "@/components/GuideVocal";
 import Tableau from "@/components/Tableau";
+import { decoderRecit, recitComplet } from "@/lib/recit";
 import { libelleStatut, salleDe } from "@/lib/salles";
 import { minutesPour, nettoyerTitre, resoudreVisite } from "@/lib/visite";
 import styles from "./visite.module.css";
@@ -13,6 +15,7 @@ export default async function Visite({ searchParams }: PageProps<"/visite">) {
   const brut = typeof params.oeuvres === "string" ? params.oeuvres : "";
   const titre = nettoyerTitre(typeof params.titre === "string" ? params.titre : undefined);
   const visite = resoudreVisite(brut.split(","));
+  const ia = decoderRecit(typeof params.recit === "string" ? params.recit : undefined);
 
   if (visite.oeuvres.length === 0) {
     return (
@@ -28,12 +31,21 @@ export default async function Visite({ searchParams }: PageProps<"/visite">) {
     );
   }
 
+  const recit = recitComplet(visite.oeuvres, titre ?? "votre visite", visite.minutes, ia);
+  const ids = visite.oeuvres.map((o) => o.id);
+
   return (
     <main>
-      <p className="doux petit">Parcours préparé par votre IA</p>
+      <p className="doux petit">{ia ? "Visite racontée par votre IA" : "Parcours préparé par votre IA"}</p>
       <h1>{titre ?? "Votre visite"}</h1>
       <p className="doux">
         {visite.oeuvres.length} œuvre{visite.oeuvres.length > 1 ? "s" : ""}, environ {visite.minutes} minutes.
+      </p>
+
+      <GuideVocal recit={recit} ids={ids} />
+
+      <p>
+        <Link href={`/couloir#${ids[0]}`}>Continuer la visite dans le couloir 3D →</Link>
       </p>
 
       <ol className={styles.etapes}>
@@ -42,6 +54,7 @@ export default async function Visite({ searchParams }: PageProps<"/visite">) {
           return (
             <li
               key={o.id}
+              id={`etape-${o.id}`}
               className={styles.etape}
               style={{ "--lumiere": salle.lumiere } as React.CSSProperties}
             >
@@ -58,6 +71,7 @@ export default async function Visite({ searchParams }: PageProps<"/visite">) {
                   <span className="doux petit">{libelleStatut(o)}</span>
                 </span>
               </Link>
+              {ia?.etapes[i] && <p className={styles.motGuide}>« {ia.etapes[i]} »</p>}
             </li>
           );
         })}
@@ -66,6 +80,8 @@ export default async function Visite({ searchParams }: PageProps<"/visite">) {
       {visite.inconnus.length > 0 && (
         <p className="doux petit">Œuvres ignorées car inconnues : {visite.inconnus.join(", ")}</p>
       )}
+
+      {ia?.fin && <p className={styles.motGuide}>{ia.fin}</p>}
 
       <p>
         <Link href="/livre-dor">Lire le livre d&apos;or</Link>

@@ -37,3 +37,38 @@
     gap: 16px;
   }
 }
+
+.etape {
+  scroll-margin: 120px;
+  border-radius: 4px;
+  transition: outline-color 0.4s;
+  outline: 2px solid transparent;
+  outline-offset: 12px;
+}
+
+.etape[data-actif="true"] {
+  outline-color: var(--lumiere, currentColor);
+}
+
+.guide {
+  margin: 32px 0;
+  display: grid;
+  gap: 12px;
+}
+
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.sousTitre {
+  font-size: 1.15rem;
+  min-height: 3em;
+}
+
+.motGuide {
+  font-style: italic;
+  margin: 12px 0 0;
+}

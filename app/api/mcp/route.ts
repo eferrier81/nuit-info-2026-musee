@@ -2,6 +2,9 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { oeuvres } from "@/lib/oeuvres";
 import { chercher } from "@/lib/recherche";
+import { encoderRecit, MAX_PHRASE } from "@/lib/recit";
+import { SEUIL, VIGILANCE, decalageDe, mesurer, stabilite } from "@/lib/capteur";
+import { anomalies, comptees, totalImpact } from "@/lib/verification";
 import {
   SALLES,
   MAX_OEUVRES_VISITE,
@@ -125,6 +128,7 @@ const handler = createMcpHandler(
         const chemin = cheminVisite(visite.oeuvres.map((o) => o.id), t);
         return texte({
           lien: `${urlDuSite()}${chemin}`,
+          lien_3d: `${urlDuSite()}/couloir#${visite.oeuvres[0].id}`,
           titre: t ?? "Votre visite",
           duree_minutes: visite.minutes,
           ...(duree_minutes && visite.minutes > duree_minutes
@@ -140,6 +144,125 @@ const handler = createMcpHandler(
           ignores: visite.inconnus,
         });
       },
+    );
+
+    server.registerTool(
+      "raconter_visite",
+      {
+        title: "Raconter une visite",
+        description: `Comme composer_visite, mais avec un récit : TU écris un fil rouge qui relie les œuvres entre elles (une intro, une phrase ou deux par œuvre dans le même ordre, une fin). Sur la page, le bouton « Mode guide » lit ce récit à voix haute et éclaire chaque œuvre. Lis d'abord les fiches avec lire_oeuvre. Dis toujours quand une œuvre est imaginée. ${MAX_PHRASE} caractères au plus par texte.`,
+        inputSchema: z.object({
+          oeuvres: z.array(z.string().max(80)).min(1).max(MAX_OEUVRES_VISITE),
+          titre: z.string().max(60).optional(),
+          intro: z.string().min(10).max(MAX_PHRASE),
+          recits: z.array(z.string().min(5).max(MAX_PHRASE)).min(1).max(MAX_OEUVRES_VISITE).describe("Un texte par œuvre, dans le même ordre"),
+          fin: z.string().max(MAX_PHRASE).optional(),
+        }),
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      },
+      async ({ oeuvres: ids, titre, intro, recits, fin }) => {
+        // On garde le récit aligné sur les œuvres reconnues.
+        const parId = new Map(ids.map((id, i) => [id.trim(), recits[i] ?? ""]));
+        const visite = resoudreVisite(ids);
+        if (visite.oeuvres.length === 0)
+          return erreur("Aucune œuvre reconnue. Utilise chercher_oeuvres pour avoir les bons id.");
+        const t = nettoyerTitre(titre);
+        const recit = encoderRecit({
+          intro,
+          etapes: visite.oeuvres.map((o) => parId.get(o.id) ?? ""),
+          fin: fin ?? "",
+        });
+        const lien = `${urlDuSite()}${cheminVisite(visite.oeuvres.map((o) => o.id), t)}&recit=${recit}`;
+        return texte({
+          lien,
+          lien_3d: `${urlDuSite()}/couloir#${visite.oeuvres[0].id}`,
+          duree_minutes: visite.minutes,
+          consigne: "Donne le lien au visiteur et dis-lui de cliquer sur « Mode guide » pour écouter la visite.",
+          ignores: visite.inconnus,
+        });
+      },
+    );
+
+    server.registerTool(
+      "etat_des_socles",
+      {
+        title: "État des MémoSocles",
+        description:
+          "Lit les MémoSocles (défi myDiL) : sous chaque œuvre, un socle mesure température, humidité et lumière, et calcule si le souvenir reste stable. Sert à dire quelles œuvres sont en danger. Ce sont des mesures simulées, calculées à l'instant par le serveur.",
+        inputSchema: z.object({ salle: salleSchema.optional() }),
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      async ({ salle }) => {
+        const t = Math.floor(Date.now() / 1000);
+        const socles = oeuvres
+          .filter((o) => !salle || o.salle === salle)
+          .map((o) => {
+            const m = mesurer(t, decalageDe(o.id));
+            const s = stabilite(m);
+            return {
+              oeuvre: o.id,
+              nom: o.nom,
+              salle: SALLES[o.salle],
+              temperature: Math.round(m.temperature * 10) / 10,
+              humidite: Math.round(m.humidite),
+              lumiere: Math.round(m.lumiere),
+              stabilite: s,
+              etat: s < SEUIL ? "efface (vitrine fermée)" : s < VIGILANCE ? "fragile" : "stable",
+              lien: `${urlDuSite()}/capteur?oeuvre=${o.id}`,
+            };
+          })
+          .sort((a, b) => a.stabilite - b.stabilite);
+        return texte({
+          mesure_a: new Date(t * 1000).toISOString(),
+          seuils: { alerte_sous: SEUIL, vigilance_sous: VIGILANCE },
+          socles,
+          salle_de_controle: `${urlDuSite()}/capteur/controle`,
+        });
+      },
+    );
+
+    server.registerTool(
+      "verifier_chiffre",
+      {
+        title: "Vérifier le chiffre de l'accueil",
+        description:
+          "Défi BGH : explique d'où vient le chiffre « personnes aidées » de l'accueil. Donne le calcul œuvre par œuvre et les anomalies (doublon, impact manquant ou négatif). Seules les œuvres imaginées ont un impact, et il est inventé : dis-le.",
+        inputSchema: z.object({}),
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      async () => {
+        const liste = comptees(oeuvres);
+        return texte({
+          total_millions: totalImpact(liste),
+          calcul: liste.map((o) => ({ oeuvre: o.id, nom: o.nom, impact_millions: o.impact })),
+          anomalies: anomalies(liste),
+          attention: "Ces impacts sont imaginés : ils concernent des œuvres du futur.",
+          page_de_verification: `${urlDuSite()}/verification`,
+        });
+      },
+    );
+
+    server.registerPrompt(
+      "visite_guidee",
+      {
+        title: "Visite guidée racontée",
+        description: "Prépare une visite racontée à voix haute sur un thème et pour une durée.",
+        argsSchema: z.object({
+          theme: z.string().max(60).describe("Ex. « la santé », « l'espace », « surprise »"),
+          duree: z.string().max(10).optional().describe("En minutes, ex. « 15 »"),
+        }),
+      },
+      ({ theme, duree }) => ({
+        messages: [
+          {
+            role: "user" as const,
+            content: {
+              type: "text" as const,
+              text: `Je visite le musée des réussites de l'Humanité. Prépare-moi une visite guidée sur le thème « ${theme} »${duree ? `, d'environ ${duree} minutes` : ""}. 1) Cherche les œuvres avec chercher_oeuvres et lis leurs fiches. 2) Regarde avec etat_des_socles si l'une d'elles est en danger et dis-le-moi. 3) Écris un fil rouge qui relie les œuvres, et crée la visite avec raconter_visite. 4) Donne-moi le lien, et le lien pour continuer en 3D.`,
+            },
+          },
+        ],
+      }),
     );
 
     // Sans base ni secret, le livre d'or est fermé : ses deux outils n'existent pas.
@@ -214,9 +337,9 @@ const handler = createMcpHandler(
     );
   },
   {
-    serverInfo: { name: "musee-thiercelieux", version: "1.0.0" },
+    serverInfo: { name: "musee-thiercelieux", version: "1.1.0" },
     instructions:
-      "Tu es le guide du Musée des réussites de l'Humanité (2006–2046). Pour préparer une visite : chercher_oeuvres, puis lire_oeuvre si besoin, puis composer_visite, et donne le lien au visiteur. Précise toujours si une œuvre est réelle ou imaginée. Le livre d'or demande l'accord du visiteur avant d'écrire.",
+      "Tu es le guide du Musée des réussites de l'Humanité (2006–2046). Nos souvenirs du futur s'effacent : aide le visiteur à les retrouver. Pour préparer une visite : chercher_oeuvres, puis lire_oeuvre, puis raconter_visite (avec un fil rouge) ou composer_visite, et donne le lien au visiteur. etat_des_socles dit quelles œuvres sont en danger, verifier_chiffre explique le chiffre de l'accueil. Précise toujours si une œuvre est réelle ou imaginée. Le livre d'or demande l'accord du visiteur avant d'écrire.",
   },
 );
 
