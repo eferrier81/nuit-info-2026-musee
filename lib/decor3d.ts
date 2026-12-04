@@ -1,13 +1,19 @@
 import * as THREE from "three";
 import type { Salle } from "@/lib/oeuvres";
-import { faisceau, halo, MOTIF, nouvelEclairage, palette, viser, type Eclairage, type Palette } from "@/lib/matiere3d";
+import { faisceau, MOTIF, nouvelEclairage, palette, viser, type Eclairage, type Palette } from "@/lib/matiere3d";
 import {
   banc,
   boite,
+  cadre,
   colonne,
+  CORNICHE,
   cordons,
   estrade,
+  GRAINS,
+  moulure,
+  paroi,
   piedestal,
+  PLINTHE,
   poser,
   pupitre,
   TEINTES,
@@ -17,6 +23,7 @@ import {
   type Objet3D,
 } from "@/lib/mobilier3d";
 import * as O from "@/lib/objets3d";
+import { OMBRE } from "@/lib/rendu3d";
 
 // Les murs, les portes, les voûtes et l'ambiance de chaque salle.
 
@@ -47,16 +54,16 @@ const CENTRE = { x: -0.9, z: -8.6 };
 const COIN = { x: 2.2, z: -11.5 };
 const MUR = { x: -2.6, z: -11.6 };
 
-type Style = { mur: string; sol: string; motifSol: number; voute: string; motifVoute: number; ambiance: number };
+type Style = { mur: string; motifMur: number; sol: string; motifSol: number; voute: string; motifVoute: number; ambiance: number };
 
 // Les couleurs du PDF de l'équipe (bordeaux, gris, beige) sont dans le mobilier et les murs.
 const STYLES: Record<Salle | "hall", Style> = {
-  hall: { mur: "#57524a", sol: "#6a655a", motifSol: MOTIF.dalles, voute: "#6b6653", motifVoute: MOTIF.caissons, ambiance: 1 },
-  sante: { mur: "#5c3a3a", sol: "#7a615c", motifSol: MOTIF.dalles, voute: "#6b4946", motifVoute: MOTIF.uni, ambiance: 1 },
-  planete: { mur: "#454a3f", sol: "#674f38", motifSol: MOTIF.planches, voute: "#51624b", motifVoute: MOTIF.verriere, ambiance: 1.05 },
-  espace: { mur: "#23263a", sol: "#22232e", motifSol: MOTIF.cercles, voute: "#0b0d1c", motifVoute: MOTIF.etoiles, ambiance: 0.85 },
-  quotidien: { mur: "#665f4a", sol: "#7a5233", motifSol: MOTIF.chevrons, voute: "#634c31", motifVoute: MOTIF.poutres, ambiance: 1.05 },
-  ensemble: { mur: "#443d55", sol: "#645d6a", motifSol: MOTIF.cercles, voute: "#554e63", motifVoute: MOTIF.caissons, ambiance: 1 },
+  hall: { mur: "#b3a68f", motifMur: MOTIF.pierre, sol: "#d8cebc", motifSol: MOTIF.dalles, voute: "#cbbfa8", motifVoute: MOTIF.caissons, ambiance: 0.72 },
+  sante: { mur: "#7a2c2b", motifMur: MOTIF.enduit, sol: "#cdb9a8", motifSol: MOTIF.dalles, voute: "#d6c8b8", motifVoute: MOTIF.enduit, ambiance: 1 },
+  planete: { mur: "#3d5a45", motifMur: MOTIF.enduit, sol: "#8c6139", motifSol: MOTIF.planches, voute: "#c3cbb9", motifVoute: MOTIF.verriere, ambiance: 1.35 },
+  espace: { mur: "#1c2342", motifMur: MOTIF.enduit, sol: "#4b4d5c", motifSol: MOTIF.cercles, voute: "#0b0d1c", motifVoute: MOTIF.etoiles, ambiance: 1.35 },
+  quotidien: { mur: "#a37c3a", motifMur: MOTIF.enduit, sol: "#9b6538", motifSol: MOTIF.chevrons, voute: "#8f6238", motifVoute: MOTIF.poutres, ambiance: 1.05 },
+  ensemble: { mur: "#4c3f70", motifMur: MOTIF.enduit, sol: "#a9a0ad", motifSol: MOTIF.cercles, voute: "#cdc5d2", motifVoute: MOTIF.caissons, ambiance: 1 },
 };
 
 export type Batie = {
@@ -64,10 +71,10 @@ export type Batie = {
   z: number;
   long: number;
   groupe: THREE.Group;
-  reflet: THREE.Group;
-  hors: THREE.Group; // sol, ombres et faisceaux : pas de reflet
+  hors: THREE.Group; // sol et faisceaux : pas de reflet
   ec: Eclairage;
   pal: Palette;
+  sol: THREE.Mesh;
   mouvements: { objets: Objet3D[]; f: Mouvement["f"] }[];
   cones: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; spot: number }[];
   textes: THREE.MeshBasicMaterial[];
@@ -79,11 +86,24 @@ export type Batie = {
 const geoCone = new THREE.ConeGeometry(1.5, 4.6, 40, 1, true);
 geoCone.translate(0, -2.3, 0);
 
+const ARCHITRAVE: [number, number][] = [
+  [0, 0],
+  [0, 0.14],
+  [0.03, 0.16],
+  [0.05, 0.14],
+  [0.2, 0.16],
+  [0.22, 0.2],
+  [0.27, 0.22],
+  [0.32, 0.2],
+  [0.34, 0.12],
+  [0.34, 0],
+];
+
 // Un mur percé d'une porte, avec son cadre de pierre. `sens` : 1 si on le voit en avançant, -1 en se retournant.
 function murDePorte(g: THREE.Group, pal: Palette, mur: THREE.Material, z: number, sens: 1 | -1) {
   const cote = (LARGE - PORTE.l) / 2;
-  for (const s of [-1, 1]) poser(g, boite(cote, HAUT, 0.3), mur, s * (PORTE.l / 2 + cote / 2), HAUT / 2, z);
-  poser(g, boite(PORTE.l, HAUT - PORTE.h, 0.3), mur, 0, (HAUT + PORTE.h) / 2, z);
+  for (const s of [-1, 1]) poser(g, paroi(cote, HAUT, 0.3), mur, s * (PORTE.l / 2 + cote / 2), HAUT / 2, z);
+  poser(g, paroi(PORTE.l, HAUT - PORTE.h, 0.3), mur, 0, (HAUT + PORTE.h) / 2, z);
 
   const arc = new THREE.Shape();
   arc.moveTo(-LARGE / 2, 0);
@@ -91,16 +111,26 @@ function murDePorte(g: THREE.Group, pal: Palette, mur: THREE.Material, z: number
   const tympan = poser(g, new THREE.ShapeGeometry(arc, 40), mur, 0, HAUT, z + sens * 0.15);
   if (sens < 0) tympan.rotation.y = Math.PI;
 
-  const pierre = pal(TEINTES.pierre, { brillance: 0.2 });
-  const f = z + sens * 0.2;
-  for (const s of [-1, 1]) poser(g, boite(0.34, PORTE.h, 0.22), pierre, s * (PORTE.l / 2 + 0.17), PORTE.h / 2, f);
-  poser(g, boite(PORTE.l + 0.68, 0.36, 0.22), pierre, 0, PORTE.h + 0.18, f);
-  poser(g, boite(PORTE.l + 1.1, 0.12, 0.42), pierre, 0, PORTE.h + 0.42, f);
-  for (const s of [-1, 1]) poser(g, boite(0.2, 0.3, 0.34), pierre, s * (PORTE.l / 2 + 0.2), PORTE.h + 0.22, f);
+  const pierre = pal(TEINTES.pierre, { brillance: 0.45, double: true });
+  const f = new THREE.Group();
+  f.position.z = z + sens * 0.15;
+  if (sens < 0) f.rotation.y = Math.PI;
+  g.add(f);
+  // Le cadre descend sous le sol : on ne voit que les côtés et le haut.
+  poser(f, cadre(PORTE.l, PORTE.h * 2, ARCHITRAVE), pierre);
+  poser(f, boite(PORTE.l + 1.1, 0.1, 0.42), pierre, 0, PORTE.h + 0.46, 0.1);
+  poser(f, boite(PORTE.l + 0.96, 0.07, 0.34), pierre, 0, PORTE.h + 0.38, 0.1);
+  for (const s of [-1, 1]) poser(f, boite(0.3, 0.42, 0.26), pierre, s * (PORTE.l / 2 + 0.17), 0.21, 0.1);
+  // L'épaisseur du mur, dans le passage.
+  for (const s of [-1, 1]) poser(g, paroi(0.02, PORTE.h, 0.3), pierre, s * (PORTE.l / 2 - 0.008), PORTE.h / 2, z);
 
-  poser(g, boite(LARGE, 0.16, 0.2), pierre, 0, HAUT, z + sens * 0.24);
-  for (const s of [-1, 1])
-    poser(g, boite(cote - 0.34, 0.26, 0.08), pal("#1c1a18"), s * (PORTE.l / 2 + 0.34 + (cote - 0.34) / 2), 0.13, z + sens * 0.18);
+  const haut = poser(f, moulure(CORNICHE, LARGE), pierre, 0, HAUT, 0);
+  haut.rotation.y = -Math.PI / 2;
+  const bas = cote - 0.36;
+  for (const s of [-1, 1]) {
+    const p = poser(f, moulure(PLINTHE, bas), pal("#3b2c25", { brillance: 0.5, motif: MOTIF.bois, double: true }), s * (LARGE / 2 - bas / 2), 0, 0);
+    p.rotation.y = -Math.PI / 2;
+  }
 }
 
 function meubler(g: THREE.Group, pal: Palette, id: Salle | "hall", mouvements: Mouvement[]) {
@@ -114,7 +144,7 @@ function meubler(g: THREE.Group, pal: Palette, id: Salle | "hall", mouvements: M
     const s = piedestal(pal, haut, 0.74, lieu === MUR);
     o.position.y = haut;
     s.add(o);
-    if (verre) vitrine(s, haut, 0.82, verre);
+    if (verre) vitrine(s, pal, haut, 0.82, verre);
     placer(s, lieu.x, lieu.z, ry);
   };
   // La grande pièce du milieu, sur son estrade, entourée d'un cordon.
@@ -251,51 +281,71 @@ export function batir(d: Demande): Batie {
   const style = STYLES[d.id];
   const long = d.id === "hall" ? LONG_HALL : LONG;
   const ec = nouvelEclairage(d.couleur);
-  const pal = palette(ec);
+  const pal = palette(ec, GRAINS);
   const groupe = new THREE.Group();
   const hors = new THREE.Group();
   groupe.position.z = hors.position.z = d.z;
   ec.og.value.set(CENTRE.x, d.z + CENTRE.z);
+  ec.ba.value.set(-LARGE / 2, 0, d.z - long);
+  ec.bb.value.set(LARGE / 2, HAUT + FLECHE * 0.75, d.z);
 
-  const mur = pal(style.mur, { motif: MOTIF.pierre, brillance: 0.08 });
+  const mur = pal(style.mur, { motif: style.motifMur, brillance: 0.08 });
+  const pierre = pal(TEINTES.pierre, { brillance: 0.45, double: true });
+  const plinthe = pal("#3b2c25", { brillance: 0.5, motif: MOTIF.bois, double: true });
+  // Les panneaux moulurés des murs de côté : [milieu, largeur].
+  const panneaux = d.id === "hall" ? [] : [[-1.5, 1.7], [-5.5, 5.4], [-10.4, 3.4]];
+  const relief = pal(new THREE.Color(style.mur).lerp(new THREE.Color("#fff"), 0.06).getStyle(), { brillance: 0.25 });
   for (const s of [-1, 1]) {
-    const m = poser(groupe, new THREE.PlaneGeometry(long, HAUT), mur, (s * LARGE) / 2, HAUT / 2, -long / 2);
-    m.rotation.y = (-s * Math.PI) / 2;
-    poser(groupe, boite(0.2, 0.16, long), pal(TEINTES.pierre, { brillance: 0.2 }), s * (LARGE / 2 - 0.1), HAUT, -long / 2);
-    poser(groupe, boite(0.08, 0.26, long), pal("#1c1a18"), s * (LARGE / 2 - 0.04), 0.13, -long / 2);
+    const cote = new THREE.Group();
+    cote.position.set((s * LARGE) / 2, 0, -long / 2);
+    cote.rotation.y = (-s * Math.PI) / 2;
+    groupe.add(cote);
+    poser(cote, new THREE.PlaneGeometry(long, HAUT), mur, 0, HAUT / 2, 0);
+    for (const [geo, m, y] of [
+      [moulure(CORNICHE, long), pierre, HAUT],
+      [moulure(PLINTHE, long), plinthe, 0],
+    ] as const)
+      poser(cote, geo, m, 0, y, 0).rotation.y = -Math.PI / 2;
+    for (const [z, l] of panneaux)
+      poser(cote, cadre(l, 3.1, [[0, 0], [0.01, 0.018], [0.03, 0.026], [0.05, 0.018], [0.06, 0.03], [0.075, 0]]), relief, -s * -(z + long / 2), 2.2, 0);
   }
   murDePorte(groupe, pal, mur, -0.15, -1);
   murDePorte(groupe, pal, mur, -long + 0.15, 1);
 
-  const voute = new THREE.CylinderGeometry(1, 1, long, 48, 1, true, -Math.PI / 2, Math.PI);
+  const voute = new THREE.CylinderGeometry(1, 1, long, 72, 1, true, -Math.PI / 2, Math.PI);
   voute.rotateX(-Math.PI / 2);
   voute.scale(LARGE / 2, FLECHE, 1);
   poser(groupe, voute, pal(style.voute, { motif: style.motifVoute, brillance: 0.05, double: true }), 0, HAUT, -long / 2);
 
   const texture = texteMural(d.suivante, d.police);
   const enseigne = new THREE.MeshBasicMaterial({ map: texture, color: d.couleurSuivante, transparent: true, opacity: 0, depthWrite: false });
-  poser(groupe, new THREE.PlaneGeometry(2.3, 0.575), enseigne, 0, PORTE.h + 0.82, -long + 0.36);
+  const plaque = poser(groupe, boite(2.3, 0.4, 0.05), pal("#2a2019", { brillance: 0.5, motif: MOTIF.bois }), 0, PORTE.h + 0.74, -long + 0.42);
+  poser(groupe, cadre(2.22, 0.32, [[0, 0.026], [0.012, 0.034], [0.024, 0.026]]), pal(TEINTES.or, { brillance: 1 }), 0, plaque.position.y, plaque.position.z);
+  poser(groupe, new THREE.PlaneGeometry(1.32, 0.33), enseigne, 0, plaque.position.y, plaque.position.z + 0.04);
 
   // Le nom de la salle, en grand sous la voûte.
   const nom = new THREE.MeshBasicMaterial({ map: texteMural(d.nom, d.police), color: d.couleur, transparent: true, opacity: 0, depthWrite: false });
-  poser(groupe, new THREE.PlaneGeometry(5, 1.25), nom, 0, HAUT + 0.98, -long + 0.34);
+  poser(groupe, new THREE.PlaneGeometry(5, 1.25), nom, 0, HAUT + 1.02, -long + 0.6);
 
   // L'entrée du musée est une porte fermée ; la sortie donne sur la lumière.
-  if (d.id === "hall") poser(groupe, boite(PORTE.l, PORTE.h, 0.1), pal(TEINTES.bois, { brillance: 0.3 }), 0, PORTE.h / 2, -0.05);
-  if (d.derniere) poser(groupe, boite(PORTE.l, PORTE.h, 0.05), pal("#fff3dc", { lueur: 0.4 }), 0, PORTE.h / 2, -long);
+  if (d.id === "hall") poser(groupe, paroi(PORTE.l, PORTE.h, 0.1), pal(TEINTES.bois, { brillance: 0.3 }), 0, PORTE.h / 2, -0.05);
+  if (d.derniere) poser(groupe, paroi(PORTE.l, PORTE.h, 0.05), pal("#fff3dc", { lueur: 1.6 }), 0, PORTE.h / 2, -long);
 
-  const sol = poser(hors, new THREE.PlaneGeometry(LARGE, long), pal(style.sol, { motif: style.motifSol, opacite: 0.78, brillance: 0.35 }), 0, 0, -long / 2);
+  const sol = poser(hors, new THREE.PlaneGeometry(LARGE, long), pal(style.sol, { motif: style.motifSol, miroir: 1, brillance: 0.6 }), 0, 0, -long / 2);
   sol.rotation.x = -Math.PI / 2;
   sol.renderOrder = 1;
 
+  // Tout ce qui est posé dans la salle fait de l'ombre, mais pas les murs.
+  const meubles = new THREE.Group();
+  groupe.add(meubles);
   const p = pupitre(pal, d.titre, d.texte, d.police);
   const lieu = d.id === "hall" ? V(1.5, 0, -4.2) : V(1.3, 0, -3.4);
   p.position.copy(lieu);
   p.rotation.y = -0.16;
-  groupe.add(p);
+  meubles.add(p);
 
   const mouvements: Mouvement[] = [];
-  meubler(groupe, pal, d.id, mouvements);
+  meubler(meubles, pal, d.id, mouvements);
 
   // Les projecteurs : 0 à 2 pour les œuvres, 3 pour la pièce du milieu, 4 pour le pupitre.
   const cones: Batie["cones"] = [];
@@ -303,6 +353,16 @@ export function batir(d: Demande): Batie {
     const base = V(0, 0, d.z);
     viser(ec, i, de.clone().add(base), vers.clone().add(base));
     if (!cone) return;
+    // La lampe elle-même, accrochée sous la voûte.
+    const spot = new THREE.Group();
+    const metal = pal("#1d1b19", { brillance: 0.7 });
+    poser(spot, tube(0.1, 0.34, 0.08, 24), metal, 0, 0.16, 0);
+    poser(spot, tube(0.085, 0.01, 0.085, 24), pal("#fff1d8", { lueur: 8 }), 0, -0.012, 0);
+    spot.position.copy(de);
+    spot.quaternion.setFromUnitVectors(V(0, -1, 0), vers.clone().sub(de).normalize());
+    groupe.add(spot);
+    const plafond = HAUT + FLECHE * Math.sqrt(Math.max(0, 1 - (de.x / (LARGE / 2)) ** 2));
+    if (plafond > de.y + 0.2) poser(groupe, tube(0.012, plafond - de.y, 0.012, 8), metal, de.x, (plafond + de.y) / 2 + 0.1, de.z);
     const mat = faisceau(d.couleur);
     const mesh = poser(hors, geoCone, mat, de.x, de.y, de.z);
     mesh.quaternion.setFromUnitVectors(V(0, -1, 0), vers.clone().sub(de).normalize());
@@ -326,33 +386,23 @@ export function batir(d: Demande): Batie {
   }
   eclairer(4, lieu.clone().add(V(-0.3, 5, 1.4)), lieu.clone().setY(1.1), true);
 
-  // Le reflet dans le sol ciré : la même salle, à l'envers.
-  const reflet = groupe.clone();
-  reflet.scale.y = -1;
-  const oter: Objet3D[] = [];
-  reflet.traverse((o) => {
-    if (o.name === "ombre") oter.push(o);
+  meubles.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+    if (m && !m.transparent) o.layers.enable(OMBRE);
   });
-  oter.forEach((o) => o.removeFromParent());
-
-  // Les ombres et le sol lumineux restent du bon côté.
-  const flaque = poser(hors, new THREE.PlaneGeometry(6, 6), halo(d.couleur, 0.05), CENTRE.x, 0.008, CENTRE.z);
-  flaque.rotation.x = -Math.PI / 2;
-  flaque.renderOrder = 2;
-  flaque.name = "flaque";
 
   return {
     id: d.id,
     z: d.z,
     long,
     groupe,
-    reflet,
     hors,
     ec,
     pal,
+    sol,
     mouvements: mouvements.map(({ nom, f }) => ({
       f,
-      objets: [groupe, reflet].flatMap((g) => g.getObjectByName(nom) ?? []),
+      objets: [groupe.getObjectByName(nom)].filter((o) => o !== undefined),
     })),
     cones,
     textes: [enseigne, nom],

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { batir, HAUT, LARGE, LONG, LONG_HALL, PLACES } from "@/lib/decor3d";
-import { TEINTES } from "@/lib/mobilier3d";
+import { encadrer } from "@/lib/mobilier3d";
+import { creerRendu, OMBRE } from "@/lib/rendu3d";
 import type { Etape } from "@/lib/visite3d";
 import type { Salle } from "@/lib/oeuvres";
 
@@ -66,14 +67,16 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const petit = matchMedia(PETIT);
   // Lève une erreur si l'appareil ne sait pas faire de 3D.
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
   const toile = renderer.domElement;
   toile.setAttribute("aria-hidden", "true");
   zone.append(toile);
 
+  renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#020202");
   const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 90);
+  const rendu = creerRendu(renderer, scene, matchMedia("(pointer: coarse)").matches);
   const arreter = new AbortController();
   const { signal } = arreter;
 
@@ -92,9 +95,10 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
       police,
       derniere: !suite,
     });
-    scene.add(b.reflet, b.hors, b.groupe);
+    scene.add(b.hors, b.groupe);
     return b;
   });
+  const sols = salles.map((b) => b.hors);
   const bout = LONG_HALL + (lieux.length - 1) * LONG;
 
   // Dans quelle salle se trouve chaque étape.
@@ -104,6 +108,8 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
   });
 
   let reveil = 0;
+  // Les salles dont les ombres et les reflets sont à recalculer.
+  const aRefaire = new Set<(typeof salles)[number]>();
   const pieces = etapes.flatMap((e, i) => {
     if (e.type !== "oeuvre") return [];
     const salle = salles[salleDe[i]];
@@ -150,18 +156,19 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
           const g = new THREE.Group();
           g.position.copy(p.place.p);
           g.rotation.y = Math.atan2(p.place.n.x, p.place.n.z);
-          const pose = (geo: THREE.BufferGeometry, m: THREE.Material, z: number) => {
+          encadrer(g, salle.pal, l, h);
+          const geo = new THREE.PlaneGeometry(l, h);
+          for (const [m, z] of [
+            [p.flou, 0.022],
+            [p.net, 0.025],
+          ] as const) {
             const o = new THREE.Mesh(geo, m);
             o.position.z = z;
             g.add(o);
-          };
-          pose(new THREE.BoxGeometry(l + 0.26, h + 0.26, 0.08), salle.pal(TEINTES.or, { brillance: 0.5 }), 0);
-          pose(new THREE.BoxGeometry(l + 0.1, h + 0.1, 0.1), salle.pal("#0a0908"), 0.01);
-          const geo = new THREE.PlaneGeometry(l, h);
-          pose(geo, p.flou, 0.066);
-          pose(geo, p.net, 0.07);
+          }
+          g.traverse((o) => o.layers.enable(OMBRE));
           salle.groupe.add(g);
-          salle.reflet.add(g.clone());
+          aRefaire.add(salle);
           reveil = performance.now();
         })
         .catch(() => undefined);
@@ -249,6 +256,7 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
     if (!l || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, qualite));
     renderer.setSize(l, h, false);
+    rendu.taille(l, h);
     camera.aspect = l / h;
     camera.fov = camera.aspect < 0.95 ? 68 : 54;
     camera.updateProjectionMatrix();
@@ -296,6 +304,24 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
     { signal },
   );
 
+  // Calcule les ombres et la lumière renvoyée, toutes lampes allumées.
+  function preparer(b: (typeof salles)[number], ombres = true) {
+    const sf = [...b.ec.sf.value];
+    const a = b.ec.a.value;
+    const visible = b.groupe.visible;
+    b.groupe.visible = b.hors.visible = true;
+    for (let j = 0; j < 3; j++) b.ec.sf.value[j] = b.id === "hall" ? 1.5 : 1.3;
+    b.ec.sf.value[3] = b.id === "hall" ? 1.5 : 3;
+    b.ec.sf.value[4] = 1;
+    b.ec.a.value = 0.17 * b.ambiance;
+    if (ombres) rendu.ombrer(b, [0, 1, 2, 3, 4, 5]);
+    rendu.capturer(b);
+    b.ec.sf.value.splice(0, sf.length, ...sf);
+    b.ec.a.value = a;
+    b.groupe.visible = b.hors.visible = visible;
+  }
+
+  let tourOmbre = 0;
   function image(ms: number) {
     boucle = requestAnimationFrame(image);
     const ecartMs = ms - avant;
@@ -338,7 +364,7 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
     salles.forEach((b, k) => {
       const ecart = Math.abs(ici - k);
       const vu = ecart < 2.2 || t > DER - 1.2;
-      b.groupe.visible = b.reflet.visible = b.hors.visible = vu;
+      b.groupe.visible = b.hors.visible = vu;
       if (Math.abs(vise - k) < 1.1) charger(b);
       const siennes = pieces.filter((p) => p.salle === b);
       const gagnes = siennes.length ? siennes.reduce((x, p) => x + p.sauve, 0) / siennes.length : 0.5;
@@ -351,10 +377,11 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
       }
       if (Math.abs(but - b.lum) > 0.004) anime = true;
       b.lum += (but - b.lum) * (1 - Math.exp(-dt * (age < 2.6 ? 18 : 3.4)));
-      b.ec.a.value = b.lum * b.ambiance * (0.2 + 0.16 * gagnes);
+      b.ec.a.value = b.lum * b.ambiance * (0.15 + 0.08 * gagnes);
+      b.ec.ev.value = b.lum * b.ambiance * (2 + 0.5 * gagnes);
       if (b.id === "hall") for (let j = 0; j < 4; j++) b.ec.sf.value[j] = b.lum * 1.5;
-      else b.ec.sf.value[3] = b.lum * 1.9;
-      b.ec.sf.value[4] = b.lum * 1.1;
+      else b.ec.sf.value[3] = b.lum * 3;
+      b.ec.sf.value[4] = b.lum;
       for (const x of b.textes) x.opacity = 0.15 + 0.75 * b.lum;
       if (vu && !calme) for (const m of b.mouvements) for (const o of m.objets) m.f(o, temps);
     });
@@ -368,7 +395,7 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
       if (p.eclat > 0.01 || Math.abs(p.cible - p.sauve) > 0.005 || Math.abs(but - p.lum) > 0.01) anime = true;
       p.salle.ec.sf.value[p.rang] = (p.lum * (0.75 + 0.25 * p.sauve) + p.eclat * 0.6) * 2.1;
       p.net.opacity = p.sauve;
-      const l = 0.02 + p.lum * (0.72 + 0.35 * p.sauve) + p.eclat * 0.25;
+      const l = 0.03 + p.lum * (0.95 + 0.4 * p.sauve) + p.eclat * 0.25;
       p.net.color.setScalar(l);
       p.flou.color.setScalar(l);
     }
@@ -388,12 +415,22 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
         poussiere.position.y = Math.sin(temps * 0.12) * 0.25;
         poussiere.position.x = Math.sin(temps * 0.09) * 0.2;
       }
-      renderer.render(scene, camera);
+      const [refaite] = aRefaire;
+      if (refaite) {
+        aRefaire.delete(refaite);
+        preparer(refaite);
+      } else if (!calme && ++tourOmbre % 2 === 0) {
+        // La pièce du milieu bouge : son ombre aussi.
+        const b = salles[Math.min(salles.length - 1, Math.max(0, Math.round(ici)))];
+        if (b.mouvements.length) rendu.ombrer(b, [3]);
+      }
+      rendu.dessiner(camera, sols, qualite > 0.8);
       dernier = ms;
     }
   }
 
   taille();
+  for (const b of salles) preparer(b);
   for (const k of [salleDe[cible], salleDe[cible] + 1]) if (salles[k]) charger(salles[k]);
   if (depart > 0) aller(depart, true);
   else lire();
@@ -419,6 +456,7 @@ export async function ouvrirCouloir({ zone, etapes, lieux, sauves, depart, surAr
         m.uniforms?.t?.value?.dispose();
         m.dispose();
       });
+      rendu.detruire();
       renderer.dispose();
       renderer.forceContextLoss();
       toile.remove();

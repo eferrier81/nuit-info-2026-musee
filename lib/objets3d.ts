@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Palette } from "@/lib/matiere3d";
+import { MOTIF, type Palette } from "@/lib/matiere3d";
 import { boite, boule, poser, TEINTES, tour, tube, type Objet3D } from "@/lib/mobilier3d";
 
 // Les objets des salles. Tout est dessiné ici, en formes simples : aucun modèle à télécharger.
@@ -46,7 +46,7 @@ function semer(
 export function adn(pal: Palette) {
   const g = new THREE.Group();
   const n = 25;
-  semer(g, boule(0.1, 14), pal("#ffffff", { brillance: 0.9, lueur: 0.12 }), n * 2, (o, i) => {
+  semer(g, boule(0.1, 14), pal("#ffffff", { brillance: 0.92, lueur: 0.02 }), n * 2, (o, i) => {
     const k = Math.floor(i / 2);
     const a = k * 0.42 + (i % 2) * Math.PI;
     o.position.set(Math.cos(a) * 0.58, k * 0.105, Math.sin(a) * 0.58);
@@ -76,13 +76,13 @@ export function coeur(pal: Palette) {
   });
   geo.center();
   const g = new THREE.Group();
-  poser(g, geo, pal("#c23a3f", { brillance: 1, lueur: 0.18 }));
+  poser(g, geo, pal("#a3161d", { brillance: 0.95, lueur: 0.05 }));
   return g;
 }
 
 export function flacon(pal: Palette) {
   const g = new THREE.Group();
-  poser(g, tube(0.14, 0.2, 0.14), pal("#ffb9a3", { lueur: 0.5 }), 0, 0.12, 0);
+  poser(g, tube(0.14, 0.2, 0.14), pal("#e7836a", { brillance: 0.8, lueur: 0.12 }), 0, 0.12, 0);
   poser(g, tube(0.085, 0.09, 0.085), pal("#9aa4a8", { brillance: 1.2 }), 0, 0.53, 0);
   const profil: [number, number][] = [
     [0, 0],
@@ -92,42 +92,74 @@ export function flacon(pal: Palette) {
     [0.07, 0.43],
     [0.07, 0.5],
   ];
-  poser(g, tour(profil), pal("#dfeef2", { brillance: 1.4, opacite: 0.35, double: true })).renderOrder = 3;
+  poser(g, tour(profil), pal("#dfeef2", { verre: true, opacite: 0.06, double: true })).renderOrder = 3;
   return g;
 }
 
 // ---------- Planète ----------
 
+// Un hasard toujours identique : l'arbre a la même forme à chaque visite.
+function hasard(graine: number) {
+  let g = graine;
+  return () => {
+    g = (g * 1664525 + 1013904223) >>> 0;
+    return g / 4294967296;
+  };
+}
+
+// Une feuille pliée en deux le long de sa nervure.
+function feuille() {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute([0, 0, 0, 0.36, 0.45, 0.12, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.36, 0.45, 0.12], 3),
+  );
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(12), 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function arbre(pal: Palette) {
   const g = new THREE.Group();
-  const bois = pal("#5b4130");
-  const tronc: [number, number][] = [
-    [0.3, 0],
-    [0.19, 0.18],
-    [0.14, 0.7],
-    [0.12, 1.5],
-    [0.05, 2.2],
-  ];
-  poser(g, tour(tronc, 12), bois);
-  entre(g, [0, 1.1, 0], [0.62, 1.95, 0.2], 0.06, bois);
-  entre(g, [0, 1.25, 0], [-0.6, 2, -0.25], 0.06, bois);
-  entre(g, [0, 1.4, 0], [0.05, 2.1, 0.6], 0.05, bois);
-  const feuillage = [
-    [0, 2.55, 0, 0.8],
-    [0.72, 2.2, 0.22, 0.56],
-    [-0.72, 2.25, -0.25, 0.58],
-    [0.1, 2.2, 0.72, 0.52],
-    [-0.15, 2.3, -0.72, 0.54],
-    [0.5, 2.75, -0.35, 0.5],
-    [-0.45, 2.8, 0.35, 0.52],
-    [0.05, 3.1, 0.05, 0.48],
-  ];
-  semer(g, new THREE.IcosahedronGeometry(1, 2), pal("#ffffff"), feuillage.length, (o, i) => {
-    const [x, y, z, r] = feuillage[i];
-    o.position.set(x, y, z);
-    o.scale.set(r, r * 0.86, r);
-    o.rotation.y = i;
-    return ["#3f7a45", "#4d8f4f", "#356b40"][i % 3];
+  const alea = hasard(11);
+  const haut = new THREE.Vector3(0, 1, 0);
+  const rameaux: { p: THREE.Vector3; d: THREE.Vector3; l: number; r: number }[] = [];
+  const bouts: THREE.Vector3[] = [];
+  const pousser = (p: THREE.Vector3, d: THREE.Vector3, l: number, r: number, reste: number) => {
+    rameaux.push({ p, d, l, r });
+    const q = p.clone().addScaledVector(d, l);
+    if (reste < 2) bouts.push(q, p.clone().addScaledVector(d, l * 0.55));
+    if (!reste) return;
+    const n = reste > 3 ? 4 : 3;
+    const tour = alea() * TOUR;
+    for (let i = 0; i < n; i++) {
+      const a = tour + (i / n) * TOUR + (alea() - 0.5) * 0.6;
+      const e = 0.55 + alea() * 0.4;
+      const cote = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+      const suite = d.clone().multiplyScalar(Math.cos(e)).addScaledVector(cote, Math.sin(e)).addScaledVector(haut, 0.12).normalize();
+      pousser(q, suite, l * (0.62 + alea() * 0.16), r * 0.58, reste - 1);
+    }
+  };
+  pousser(new THREE.Vector3(0, 0, 0), haut.clone(), 1.12, 0.115, 4);
+  const bois = pal("#6a5140", { motif: MOTIF.ecorce });
+  semer(g, tube(1, 1, 0.62, 10), bois, rameaux.length, (o, i) => {
+    const { p, d, l, r } = rameaux[i];
+    o.position.copy(p).addScaledVector(d, l / 2);
+    o.quaternion.setFromUnitVectors(haut, d);
+    o.scale.set(r, l * 1.05, r);
+  });
+  poser(g, tour([[0.24, 0], [0.16, 0.08], [0.12, 0.24], [0.105, 0.5]], 16), bois);
+  const parBout = Math.max(6, Math.round(2600 / bouts.length));
+  semer(g, feuille(), pal("#ffffff", { double: true, brillance: 0.3 }), bouts.length * parBout, (o, i) => {
+    const b = bouts[Math.floor(i / parBout)];
+    const a = alea() * TOUR;
+    const y = alea() * 2 - 1;
+    const rayon = 0.24 * Math.cbrt(alea());
+    const k = Math.sqrt(1 - y * y);
+    o.position.set(b.x + Math.cos(a) * k * rayon, b.y + y * rayon, b.z + Math.sin(a) * k * rayon);
+    o.rotation.set(alea() * 2.2 - 0.4, alea() * TOUR, (alea() - 0.5) * 1.4);
+    o.scale.setScalar(0.1 + alea() * 0.06);
+    return ["#4d7a35", "#5f8c3c", "#3f6b32", "#76994a"][i % 4];
   });
   return g;
 }
@@ -172,7 +204,7 @@ export function globe(pal: Palette) {
   const incline = new THREE.Group();
   incline.rotation.z = -0.41;
   incline.position.y = 0.6;
-  const terre = poser(incline, boule(0.42, 40), pal("#ffffff", { texture, brillance: 0.5, lueur: 0.1 }));
+  const terre = poser(incline, boule(0.42, 40), pal("#ffffff", { texture, brillance: 0.6 }));
   terre.name = "globe";
   const arc = poser(incline, new THREE.TorusGeometry(0.49, 0.018, 10, 48, Math.PI), pal(OR, { brillance: 1.2 }));
   arc.rotation.z = Math.PI / 2;
@@ -193,14 +225,23 @@ export function plante(pal: Palette, n = 13, h = 1.1) {
     [0, 0.4],
   ];
   poser(g, tour(pot, 18), pal(TEINTES.bordeaux, { brillance: 0.3 }));
-  semer(g, new THREE.SphereGeometry(1, 10, 8), pal("#ffffff", { brillance: 0.35 }), n, (o, i) => {
-    const a = i * 2.4;
-    const penche = 0.25 + (i % 4) * 0.22;
-    const l = h * (0.75 + (i % 3) * 0.18) * 0.5;
-    o.scale.set(0.085, l, 0.025);
-    o.rotation.set(penche, a, 0, "YXZ");
-    o.position.set(Math.sin(a) * Math.sin(penche) * l, 0.4 + Math.cos(penche) * l, Math.cos(a) * Math.sin(penche) * l);
-    return ["#4d8f4f", "#39734a", "#6aa35a"][i % 3];
+  poser(g, tube(0.25, 0.02), pal("#2c2119"), 0, 0.39, 0);
+  // Une longue feuille qui retombe.
+  const geo = new THREE.PlaneGeometry(1, 1, 2, 9);
+  const pos = geo.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const v = pos.getY(i) + 0.5;
+    const x = pos.getX(i);
+    const large = Math.sin(Math.PI * Math.min(1, v * 0.92 + 0.06)) ** 0.8;
+    pos.setXYZ(i, x * large, Math.sin(v * 1.25) * 0.8, v * v * 0.55 + Math.abs(x) * large * 0.35);
+  }
+  geo.computeVertexNormals();
+  semer(g, geo, pal("#ffffff", { brillance: 0.45, double: true }), n * 2, (o, i) => {
+    const l = h * (0.7 + (i % 5) * 0.14);
+    o.scale.set(0.13 + (i % 3) * 0.02, l, l);
+    o.rotation.set(0.06 + (i % 4) * 0.2, i * 2.4, 0, "YXZ");
+    o.position.y = 0.38;
+    return ["#3f6b34", "#2f5a35", "#577f3f"][i % 3];
   });
   return g;
 }
@@ -222,15 +263,15 @@ export function systeme(pal: Palette) {
   centre.position.y = 1.72;
   centre.rotation.z = 0.12;
   g.add(centre);
-  poser(centre, boule(0.3, 32), pal("#ffce7a", { lueur: 1.6 }));
+  poser(centre, boule(0.3, 48), pal("#ffce7a", { lueur: 5 }));
   PLANETES.forEach(([r, taille, couleur], i) => {
-    const orbite = poser(centre, new THREE.TorusGeometry(r, 0.006, 6, 90), pal(OR, { lueur: 0.5 }));
+    const orbite = poser(centre, new THREE.TorusGeometry(r, 0.006, 8, 120), pal(OR, { brillance: 1 }));
     orbite.rotation.x = Math.PI / 2;
     const bras = new THREE.Group();
     bras.name = `planete${i}`;
-    const p = poser(bras, boule(taille, 24), pal(couleur, { brillance: 0.5, lueur: 0.25 }), r, 0, 0);
+    const p = poser(bras, boule(taille, 24), pal(couleur, { motif: MOTIF.planete, lueur: 0.06 }), r, 0, 0);
     if (i === 3) {
-      const anneau = poser(p, new THREE.RingGeometry(0.34, 0.52, 48), pal("#e6d3ae", { lueur: 0.35, double: true }));
+      const anneau = poser(p, new THREE.RingGeometry(0.34, 0.52, 48), pal("#e6d3ae", { lueur: 0.06, double: true }));
       anneau.rotation.set(1.25, 0.25, 0);
     }
     centre.add(bras);
@@ -281,7 +322,7 @@ export function miroir(pal: Palette) {
   const places: [number, number][] = [];
   for (let q = -2; q <= 2; q++)
     for (let r = -2; r <= 2; r++) if (Math.abs(q + r) <= 2 && (q || r)) places.push([q, r]);
-  const or = pal("#d9a441", { brillance: 1.8, lueur: 0.12 });
+  const or = pal("#e6b04a", { brillance: 1.8 });
   semer(g, new THREE.CylinderGeometry(0.118, 0.118, 0.03, 6), or, places.length, (o, i) => {
     const [q, r] = places[i];
     const x = 0.213 * (q + r / 2);
@@ -342,8 +383,8 @@ export function lampe(pal: Palette) {
     [0.3, 1.5],
     [0.17, 1.86],
   ];
-  poser(g, tour(abat, 30), pal("#ffd98f", { lueur: 1.1, double: true }));
-  poser(g, boule(0.07, 16), pal("#fff0c8", { lueur: 3 }), 0, 1.6, 0);
+  poser(g, tour(abat, 30), pal("#ffd98f", { lueur: 1.6, double: true, motif: MOTIF.tissu }));
+  poser(g, boule(0.07, 16), pal("#fff0c8", { lueur: 9 }), 0, 1.6, 0);
   return g;
 }
 
@@ -359,8 +400,8 @@ export function manteau(pal: Palette) {
     [0.2, 1.42],
     [0.07, 1.48],
   ];
-  poser(g, tour(coupe), pal("#7d8a5c")).scale.z = 0.72;
-  for (const s of [-1, 1]) entre(g, [s * 0.21, 1.34, 0], [s * 0.32, 0.72, 0.06], 0.068, pal("#748154"));
+  poser(g, tour(coupe), pal("#7d8a5c", { motif: MOTIF.tissu })).scale.z = 0.72;
+  for (const s of [-1, 1]) entre(g, [s * 0.21, 1.34, 0], [s * 0.32, 0.72, 0.06], 0.068, pal("#748154", { motif: MOTIF.tissu }));
   poser(g, tube(0.055, 0.12, 0.045), pal("#d8c7a0"), 0, 1.53, 0);
   poser(g, boule(0.045, 12), pal(TEINTES.bois, { brillance: 0.5 }), 0, 1.62, 0);
   semer(g, boule(0.022, 8), pal(OR, { brillance: 1.2 }), 4, (o, i) => {
@@ -402,32 +443,34 @@ export function ronde(pal: Palette) {
   const R = 1.18;
   poser(g, tube(0.16, 0.5, 0.22, 24), pal(TEINTES.bois, { brillance: 0.4 }), 0, 0.25, 0);
   poser(g, tube(0.72, 0.06, 0.72, 48), pal(TEINTES.bois, { brillance: 0.7 }), 0, 0.53, 0);
-  poser(g, boule(0.2, 28), pal("#efe6ff", { lueur: 0.7 }), 0, 0.82, 0);
+  poser(g, boule(0.2, 28), pal("#fff2dc", { lueur: 2.2 }), 0, 0.82, 0);
   const en = (i: number, y: number) => new THREE.Vector3(Math.cos((i / n) * TOUR) * R, y, Math.sin((i / n) * TOUR) * R);
-  const blanc = pal("#ffffff", { brillance: 0.4 });
+  const bronze = pal("#a8703f", { brillance: 1, metal: true });
   const robe: [number, number][] = [
     [0, 0],
-    [0.17, 0],
-    [0.15, 0.3],
-    [0.1, 0.62],
-    [0.15, 0.86],
-    [0.08, 0.96],
-    [0, 0.98],
+    [0.19, 0],
+    [0.195, 0.02],
+    [0.16, 0.2],
+    [0.12, 0.45],
+    [0.1, 0.6],
+    [0.115, 0.72],
+    [0.145, 0.83],
+    [0.135, 0.89],
+    [0.07, 0.935],
+    [0.045, 0.96],
+    [0.045, 1.02],
   ];
-  semer(g, tour(robe, 18), blanc, n, (o, i) => {
-    o.position.copy(en(i, 0));
-    return COULEURS[i % 5];
-  });
-  semer(g, boule(0.12, 18), blanc, n, (o, i) => {
-    o.position.copy(en(i, 1.12));
-    return COULEURS[i % 5];
+  semer(g, tour(robe, 28), bronze, n, (o, i) => void o.position.copy(en(i, 0)));
+  semer(g, boule(0.1, 28), bronze, n, (o, i) => {
+    o.position.copy(en(i, 1.11));
+    o.scale.set(0.9, 1.18, 0.98);
+    o.rotation.y = (-i / n) * TOUR;
   });
   for (let i = 0; i < n; i++) {
-    const A = en(i, 0.84);
-    const B = en(i + 1, 0.84);
-    const M = A.clone().add(B).multiplyScalar(0.5).setY(0.5);
-    const bras = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 10, 0.035, 8);
-    poser(g, bras, pal(COULEURS[i % 5], { brillance: 0.4 }));
+    const A = en(i, 0.83);
+    const B = en(i + 1, 0.83);
+    const M = A.clone().add(B).multiplyScalar(0.5).setY(0.44);
+    poser(g, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 18, 0.034, 12), bronze);
   }
   return g;
 }
@@ -462,13 +505,15 @@ export function traite(pal: Palette) {
 export function banniere(pal: Palette, couleur: string) {
   const g = new THREE.Group();
   poser(g, tube(0.02, 1, 0.02, 8), pal(OR, { brillance: 1.2 })).rotation.z = Math.PI / 2;
-  const f = new THREE.Shape([
-    new THREE.Vector2(-0.42, 0),
-    new THREE.Vector2(0.42, 0),
-    new THREE.Vector2(0.42, -1.5),
-    new THREE.Vector2(0, -1.15),
-    new THREE.Vector2(-0.42, -1.5),
-  ]);
-  poser(g, new THREE.ShapeGeometry(f), pal(couleur, { double: true, lueur: 0.1 }));
+  const geo = new THREE.PlaneGeometry(0.84, 1.5, 24, 24);
+  const pos = geo.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const v = 0.5 - pos.getY(i) / 1.5;
+    const bas = -1.5 + 0.35 * (1 - Math.abs(x) / 0.42);
+    pos.setXYZ(i, x, v * bas, Math.sin(x * 15) * 0.028 * (0.35 + v) + Math.sin(x * 6 + v * 2) * 0.02);
+  }
+  geo.computeVertexNormals();
+  poser(g, geo, pal(couleur, { double: true, motif: MOTIF.tissu }));
   return g;
 }
