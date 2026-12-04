@@ -266,7 +266,7 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
             aria-pressed={son}
             onClick={() => modifierEtat((e) => ({ ...e, son: !e.son }))}
           >
-            {son ? "🔊 Son activé" : "🔇 Son coupé"}
+            {son ? "🔊 Son et voix du Croupier activés" : "🔇 Son et voix coupés"}
           </button>
         </div>
       </div>
@@ -277,7 +277,7 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
 
       <div className={styles.grille}>
         <div>
-          <Croupier niveau={niveauJoueur} message={message} />
+          <Croupier niveau={niveauJoueur} message={message} parle={son} />
 
           <div className={styles.scene}>
             <div className={`${styles.carte} ${phase === "revelation" ? styles.retournee : ""}`}>
