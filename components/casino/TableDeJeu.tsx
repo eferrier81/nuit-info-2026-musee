@@ -1,5 +1,6 @@
 "use client";
 
+import { accomplir } from "@/lib/mission";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { oeuvres, type Oeuvre } from "@/lib/oeuvres";
@@ -131,6 +132,7 @@ export default function TableDeJeu({ oeuvreInitiale }: { oeuvreInitiale?: string
   function repondre(choixVrai: boolean) {
     if (phase !== "mise" || !carte || !oeuvreCarte || jetons < 1) return;
     const gagne = choixVrai === carte.vrai;
+    if (gagne && !carte.vrai) accomplir("bluff"); // bluff démasqué : la mission commune avance
     const misee = Math.max(1, miseEffective);
     const nouveauProfil = enregistrerPartie(profil, carte, oeuvreCarte.salle, gagne);
     const jackpot = gagne && nouveauProfil.serie % SERIE_JACKPOT === 0;

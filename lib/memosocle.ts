@@ -2,6 +2,7 @@
 // Le réseau des MémoSocles : les 15 socles tournent ensemble dans le navigateur.
 // La page d'un socle et la salle de contrôle lisent le même état : un incident
 // déclenché d'un côté se voit de l'autre.
+import { accomplir } from "@/lib/mission";
 import { useSyncExternalStore } from "react";
 import { avancer, CAUSES, nouveauSocle, type Cause, type Socle } from "@/lib/capteur";
 import { parcours } from "@/lib/salles";
@@ -126,6 +127,7 @@ function modifierSocle(id: string, cause: Cause | null) {
   if (!reseau?.socles[id]) return;
   const s = reseau.socles[id];
   if (s.cause === cause) return;
+  if (s.cause && !cause) accomplir("socle"); // une panne réparée : la mission commune avance
   reseau = {
     ...reseau,
     socles: { ...reseau.socles, [id]: { ...s, cause } },

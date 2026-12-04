@@ -1,0 +1,78 @@
+/* La jauge commune « Musée restauré » et la page /mission */
+.jauge {
+  display: grid;
+  gap: 4px;
+  min-width: 120px;
+  font-size: 13px;
+  color: var(--clair);
+  text-decoration: none;
+}
+
+.barre {
+  display: block;
+  height: 4px;
+  background: #2a2824;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.barre > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ffb9a3, #ffcf9e, #b9f0c0, #cdbcff);
+  transition: width 0.8s;
+}
+
+.barreGrande {
+  height: 10px;
+  margin: 8px 0 40px;
+}
+
+.grande strong {
+  font-size: 48px;
+}
+
+.missions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.missions li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  max-width: 70ch;
+}
+
+.missions li[data-fait="true"] > span:first-child {
+  color: #b9f0c0;
+}
+
+.certificat {
+  margin-top: 48px;
+  padding: 32px;
+  border: 2px solid #ffcf9e;
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.certificatTexte {
+  font-size: 22px;
+}
+
+@media (max-width: 820px) {
+  .jauge {
+    min-width: 0;
+  }
+}
+
+@media print {
+  :global(.entete),
+  .missions,
+  .grande,
+  .barre {
+    display: none;
+  }
+}

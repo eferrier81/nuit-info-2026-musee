@@ -1,3 +1,4 @@
+import { oeuvres } from "@/lib/oeuvres";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Menu from "@/components/Menu";
@@ -17,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <noscript>
           <style>{".cadre img{filter:none!important}"}</style>
         </noscript>
-        <Menu />
+        <Menu total={oeuvres.length} />
         <div id="contenu" tabIndex={-1}>
           {children}
         </div>

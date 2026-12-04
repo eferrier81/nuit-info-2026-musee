@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ajouterDecision, LIBELLES, type Choix } from "@/lib/decisions";
+import { accomplir } from "@/lib/mission";
 import type { Oeuvre } from "@/lib/oeuvres";
 import { anomalies, millions, sansDoublons, totalImpact } from "@/lib/verification";
 
@@ -49,6 +50,7 @@ export default function Rejeu({ liste }: { liste: Oeuvre[] }) {
       champ.current?.focus();
       return;
     }
+    accomplir("verifie");
     const garde = ajouterDecision({
       date: new Date().toISOString(),
       oeuvre: double.nom,
