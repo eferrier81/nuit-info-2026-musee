@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import MemoSocle from "@/components/MemoSocle";
+import TelephoneCapteur from "@/components/TelephoneCapteur";
 import styles from "@/components/MemoSocle.module.css";
 import { SEUIL, SEUIL_RETOUR, VIGILANCE } from "@/lib/capteur";
 import { oeuvres } from "@/lib/oeuvres";
@@ -29,6 +30,8 @@ export default async function PageCapteur({ searchParams }: PageProps<"/capteur"
       </p>
 
       <MemoSocle key={oeuvre.id} oeuvre={oeuvre} />
+
+      <TelephoneCapteur oeuvreId={oeuvre.id} />
 
       <h2>L&apos;objet en bref</h2>
       <dl className={styles.fiche}>
@@ -107,7 +110,8 @@ export default async function PageCapteur({ searchParams }: PageProps<"/capteur"
       </ul>
 
       <p className="doux petit">
-        Démonstration : les mesures sont simulées, aucun vrai capteur n&apos;est branché.
+        Démonstration : les mesures sont simulées. Le seul vrai capteur est l&apos;accéléromètre de votre téléphone,
+        si vous l&apos;allumez.
       </p>
     </main>
   );
