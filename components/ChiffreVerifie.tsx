@@ -1,7 +1,7 @@
 import Link from "next/link";
 import DerniereDecision from "@/components/verification/DerniereDecision";
 import { oeuvres } from "@/lib/oeuvres";
-import { comptees, millions, totalImpact } from "@/lib/verification";
+import { anomalies, comptees, millions, totalImpact } from "@/lib/verification";
 
 // Le chiffre de l'accueil, avec le lien qui montre d'où il vient.
 export default function ChiffreVerifie() {
@@ -11,6 +11,9 @@ export default function ChiffreVerifie() {
       <h2 id="titre-chiffre">
         Nos œuvres imaginées ont aidé <strong>{millions(totalImpact(liste))}</strong> de personnes
       </h2>
+      {anomalies(liste).length === 0 && (
+        <p className="petit">✓ Calcul contrôlé : aucun doublon, aucune valeur manquante. Historique des corrections scellé.</p>
+      )}
       <p className="doux">
         Ce chiffre est inventé, comme les {liste.length} œuvres qu&apos;il additionne. Mais le calcul, lui, se vérifie.
       </p>
