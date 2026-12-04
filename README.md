@@ -16,7 +16,7 @@ Nous revenons de 2046. Nous y avons vu ce que l'Humanité va réussir, mais nos 
 |---|---|
 | Œuvres | 15 : 7 réussites réelles et 8 souvenirs du futur, imaginés |
 | Salles | 5 : Santé, Planète, Espace, Quotidien, Ensemble |
-| Défis en ligne | 4 sur 5 |
+| Défis faits | 5 sur 5 |
 | Équipe | 13 personnes |
 
 Chaque œuvre dit clairement si elle est **réelle** ou **imaginée**.
@@ -32,6 +32,7 @@ Chaque œuvre dit clairement si elle est **réelle** ou **imaginée**.
 | [Livre d'or](https://nuit-info-2026-musee.vercel.app/livre-dor) | Lire les mots laissés par les visiteurs avec leur IA |
 | [MémoSocle](https://nuit-info-2026-musee.vercel.app/capteur) | Voir l'objet connecté qui protège chaque œuvre |
 | [Vrai ou bluff](https://nuit-info-2026-musee.vercel.app/cartes) | Jouer à repérer les fausses informations |
+| [Vérifier](https://nuit-info-2026-musee.vercel.app/verification) | Voir d'où vient le chiffre de l'accueil et corriger une erreur |
 
 ### Les défis
 
@@ -41,7 +42,7 @@ Chaque œuvre dit clairement si elle est **réelle** ou **imaginée**.
 | **Cyberg** | **Une IA visite le musée** | En ligne |
 | **Salvia** | Le skill **greenskill-analyser** | Terminé |
 | **CGI** | Le jeu **Vrai ou bluff** | En ligne |
-| **BGH** | Un chiffre à vérifier | Pas encore ajouté |
+| **BGH** | **Vérifier ce chiffre** | En ligne |
 
 **myDiL, le MémoSocle.** C'est un socle connecté placé sous chaque œuvre. Il mesure la température, l'humidité et la lumière chaque seconde. Si le souvenir s'efface, la vitrine se ferme et la garde est prévenue. Le bouton « Simuler un dépassement » déclenche une de 3 pannes : chaleur, fuite d'eau ou projecteur. Une [salle de contrôle](https://nuit-info-2026-musee.vercel.app/capteur/controle) montre les 15 socles. Les mesures sont simulées : aucun vrai capteur n'est branché.
 
@@ -51,7 +52,7 @@ Chaque œuvre dit clairement si elle est **réelle** ou **imaginée**.
 
 **CGI, Vrai ou bluff.** Le Croupier affirme quelque chose sur une œuvre. On mise des jetons sans valeur : vrai ou bluff ? On gagne des jetons en lisant les œuvres. Le jeu marche sans IA. Avec une clé, Claude peut écrire les cartes. Détails dans [DEFI-CGI.md](docs/DEFI-CGI.md).
 
-**BGH.** Le principe est écrit dans [le guide](docs/guides/02-bgh-data-detective.md) : un chiffre sur l'accueil que le visiteur peut vérifier. Le code n'est pas encore dans le site.
+**BGH, vérifier ce chiffre.** L'accueil dit que nos œuvres imaginées ont aidé 515 millions de personnes. La [page de vérification](https://nuit-info-2026-musee.vercel.app/verification) montre le calcul et les données. On peut y rejouer une erreur : une œuvre est comptée deux fois, le site la trouve et montre le total avant et après correction. Le visiteur accepte la correction ou la laisse à vérifier, et dit pourquoi. Son choix reste dans l'historique, gardé dans son navigateur. Les impacts sont inventés, et la page le dit. Détails dans [le guide](docs/guides/02-bgh-data-detective.md).
 
 ### Comment c'est fait
 
@@ -63,7 +64,7 @@ Chaque œuvre dit clairement si elle est **réelle** ou **imaginée**.
 | Base de données | Neon, pour le livre d'or |
 | Lien avec les IA | Serveur MCP |
 
-Les souvenirs sauvés et les jetons restent dans le navigateur du visiteur.
+Les souvenirs sauvés, les jetons et les décisions de vérification restent dans le navigateur du visiteur.
 
 Une branche par défi, une pull request, un test automatique (`lint` et `build`), puis une relecture avant l'ajout à `main`.
 
@@ -75,11 +76,12 @@ Une branche par défi, une pull request, un test automatique (`lint` et `build`)
 | Pages sur ordinateur et à la taille d'un téléphone | Réussi |
 | MémoSocle : 3 pannes, alerte, retour à la normale, 15 socles | Réussi |
 | Connexion d'une IA : chercher, préparer une visite, lire le livre d'or | Réussi |
+| Vérification : les 8 œuvres, motif vide refusé, historique gardé | Réussi |
 | Animations coupées si le visiteur le demande (MémoSocle) | Réussi |
 
 ### Ce qui reste à faire
 
-- Ajouter le défi BGH.
+- Faire corriger le doublon (BGH) par quelqu'un hors de l'équipe.
 - Tester sur un vrai téléphone et avec un lecteur d'écran.
 - Tester le son et le plein écran du MémoSocle.
 - Tester les cartes écrites par l'IA (il faut une clé).
